@@ -1912,8 +1912,24 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 
 		switch (data->move) {
 			case MOVE_BODYPRESS:
+			case MOVE_DIAMONDSTORM:
+			case MOVE_LANDSWRATH:
+			case MOVE_SKULLBASH:
+			case MOVE_MAGNETBOMB:
 				attack = monAtk->defense;
 				spAttack = monAtk->spDefense;
+				break;
+			case MOVE_SWIFT:
+			case MOVE_AERIALACE:
+			case MOVE_RAZORWIND:
+				attack = monAtk->speed;
+				spAttack = monAtk->speed;
+				break;
+			case MOVE_BODYSLAM:
+			case MOVE_EGGBOMB:
+			case MOVE_HYPERVOICE:
+				attack = monAtk->maxHP;
+				spAttack = monAtk->maxHP;
 				break;
 			default:
 				attack = monAtk->attack;
@@ -1935,6 +1951,10 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 	{
 		switch (data->move) {
 			case MOVE_BODYPRESS:
+			case MOVE_DIAMONDSTORM:
+			case MOVE_LANDSWRATH:
+			case MOVE_SKULLBASH:
+			case MOVE_MAGNETBOMB:
 				attack = gBattleMons[bankAtk].defense;
 				spAttack = gBattleMons[bankAtk].spDefense;
 				if (IsWonderRoomActive())
@@ -1949,6 +1969,22 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 					data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_DEF);
 					data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPDEF);
 				}
+				break;
+			case MOVE_SWIFT:
+			case MOVE_AERIALACE:
+			case MOVE_RAZORWIND:
+				attack = gBattleMons[bankAtk].speed;
+				spAttack = gBattleMons[bankAtk].speed;
+				data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPEED);
+				data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPEED);
+				break;
+			case MOVE_BODYSLAM:
+			case MOVE_EGGBOMB:
+			case MOVE_HYPERVOICE:
+				attack = gBattleMons[bankAtk].maxHP;
+				spAttack = gBattleMons[bankAtk].maxHP;
+				data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_DEF);
+				data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPDEF);
 				break;
 			default:
 				attack = gBattleMons[bankAtk].attack;
@@ -2075,7 +2111,7 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 
 		case ABILITY_OVERGROW:
 		//1.5x Boost
-			if (data->moveType == TYPE_GRASS && data->atkHP <= data->atkMaxHP / 3)
+			if (data->moveType == TYPE_GRASS)
 			{
 				attack = (attack * 15) / 10;
 				spAttack = (spAttack * 15) / 10;
@@ -2083,7 +2119,7 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			break;
 		case ABILITY_BLAZE:
 		//1.5x Boost
-			if (data->moveType == TYPE_FIRE && data->atkHP <= data->atkMaxHP / 3)
+			if (data->moveType == TYPE_FIRE)
 			{
 				attack = (attack * 15) / 10;
 				spAttack = (spAttack * 15) / 10;
@@ -2091,7 +2127,7 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			break;
 		case ABILITY_TORRENT:
 		//1.5x Boost
-			if (data->moveType == TYPE_WATER && data->atkHP <= data->atkMaxHP / 3)
+			if (data->moveType == TYPE_WATER)
 			{
 				attack = (attack * 15) / 10;
 				spAttack = (spAttack * 15) / 10;
@@ -2099,7 +2135,7 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			break;
 		case ABILITY_SWARM:
 		//1.5x Boost
-			if (data->moveType == TYPE_BUG && data->atkHP <= data->atkMaxHP / 3)
+			if (data->moveType == TYPE_BUG)
 			{
 				attack = (attack * 15) / 10;
 				spAttack = (spAttack * 15) / 10;
@@ -2147,6 +2183,35 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 		case ABILITY_FURCOAT:
 		//2x Boost
 			data->defense *= 2;
+			break;
+
+		case ABILITY_LEAFGUARD:
+		//2x Boost
+			if (WEATHER_HAS_EFFECT && (gBattleWeather & WEATHER_SUN_ANY)
+			&& data->atkItemEffect !=
+ITEM_EFFECT_UTILITY_UMBRELLA)
+			{
+				data->defense *= 2;
+				data->spDefense *= 2;
+			}
+			break;
+
+		case ABILITY_SNOWCLOAK:
+		//2x Boost
+			if (WEATHER_HAS_EFFECT && (gBattleWeather & WEATHER_HAIL_ANY))
+			{
+				data->defense *= 2;
+				data->spDefense *= 2;
+			}
+			break;
+
+		case ABILITY_SANDVEIL:
+		//2x Boost
+			if (WEATHER_HAS_EFFECT && (gBattleWeather & WEATHER_SANDSTORM_ANY))
+			{
+				data->defense *=2;
+				data->spDefense *= 2;
+			}
 			break;
 
 		case ABILITY_PORTALPOWER:
@@ -2387,6 +2452,10 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 				damage = (damage * 15) / 10;
 			break;
 
+		case MOVE_NIGHTSHADE:
+			damage = gBattleMons[bankAtk].level;
+			break;
+
 		case MOVE_SOLARBEAM:
 		case MOVE_SOLARBLADE:
 			if (WEATHER_HAS_EFFECT
@@ -2516,6 +2585,13 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 				damage /= 2;
 			break;
 
+		case ABILITY_BIGPECKS:
+		//0.5x Decrement
+			if ((useMonAtk && CheckContactByMon(move, data-> monAtk))
+			|| (!useMonAtk && CheckContact(move, bankAtk)))
+				damage /= 2;
+			break;
+
 		case ABILITY_PUNKROCK:
 		//0.5x Decrement
 			if (CheckSoundMove(move))
@@ -2526,6 +2602,23 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 		//0.5x Decrement
 			if (data->moveSplit == SPLIT_SPECIAL)
 				damage /= 2;
+			break;
+
+		case ABILITY_WATERCOMPACTION:
+		//0.5x Decrement
+			if (data->moveType == TYPE_WATER)
+				damage /= 2;
+			break;
+
+		case ABILITY_LIGHTMETAL:
+		//1.25x Boost
+			if (data->moveSplit == SPLIT_PHYSICAL)
+				damage = (damage * 125) / 100;
+			break;
+
+		case ABILITY_HEAVYMETAL:
+		//0.5x Decrement
+			data->defense = (data->defense * 15) / 10;
 			break;
 	}
 
@@ -2747,6 +2840,7 @@ static u16 GetBasePower(struct DamageCalc* data)
 			break;
 
 		case MOVE_WAKEUPSLAP:
+		case MOVE_DREAMEATER:
 			if (!(data->specialFlags & FLAG_IGNORE_TARGET)
 			&& data->defStatus1 & STATUS_SLEEP)
 				power *= 2;
@@ -2883,11 +2977,6 @@ static u16 GetBasePower(struct DamageCalc* data)
 
 		case MOVE_FLING: ;
 			power = GetFlingPower(data->atkItem, data->atkSpecies, data->atkAbility, bankAtk, useMonAtk);
-			break;
-
-		case MOVE_ERUPTION:
-		case MOVE_WATERSPOUT:
-			power = MathMax(1, (150 * data->atkHP) / data->atkMaxHP);
 			break;
 
 		case MOVE_REVERSAL:
@@ -3144,7 +3233,7 @@ static u16 AdjustBasePower(struct DamageCalc* data, u16 power)
 			break;
 
 		case ABILITY_RIVALRY: ;
-		//1.25x / 0.75x Boost
+		//1.5x / Removed 0.75x Boost
 			u8 attackerGender, targetGender;
 			if (useMonAtk)
 				attackerGender = GetGenderFromSpeciesAndPersonality(data->atkSpecies, data->monAtk->personality);
@@ -3159,22 +3248,20 @@ static u16 AdjustBasePower(struct DamageCalc* data, u16 power)
 			if (attackerGender != 0xFF && targetGender != 0xFF)
 			{
 				if (attackerGender == targetGender)
-					power = (power * 125) / 100;
-				else
-					power = (power * 75) / 100;
+					power = (power * 15) / 10;
 			}
 			break;
 
 		case ABILITY_RECKLESS:
-		//1.2x Boost
+		//1.3x Boost
 			if (CheckTableForMove(move, gRecklessBoostedMoves))
-				power = (power * 12) / 10;
+				power = (power * 13) / 10;
 			break;
 
 		case ABILITY_IRONFIST:
-		//1.2x Boost
+		//1.5x Boost
 			if (CheckTableForMove(move, gPunchingMoves))
-				power = (power * 12) / 10;
+				power = (power * 15) / 10;
 			break;
 
 		case ABILITY_TOXICBOOST:
@@ -3300,12 +3387,12 @@ static u16 AdjustBasePower(struct DamageCalc* data, u16 power)
 	switch (data->atkItemEffect) {
 		case ITEM_EFFECT_MUSCLE_BAND:
 			if (data->moveSplit == SPLIT_PHYSICAL)
-				power = (power * 11) / 10;
+				power = (power * 13) / 10;
 			break;
 
 		case ITEM_EFFECT_WISE_GLASSES:
 			if (data->moveSplit == SPLIT_SPECIAL)
-				power = (power * 11) / 10;
+				power = (power * 13) / 10;
 			break;
 
 		case ITEM_EFFECT_PLATE:

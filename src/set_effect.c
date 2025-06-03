@@ -955,6 +955,7 @@ bool8 SetMoveEffect2(void)
 					}
 					break;
 
+				case MOVE_DREAMEATER:
 				case MOVE_WAKEUPSLAP:
 					if (gBattleMons[gEffectBank].status1 & STATUS1_SLEEP)
 					{

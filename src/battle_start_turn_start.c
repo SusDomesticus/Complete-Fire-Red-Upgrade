@@ -1817,6 +1817,15 @@ u32 SpeedCalc(u8 bank)
 			if (gTerrainType == ELECTRIC_TERRAIN)
 				speed *= 2;
 			break;
+		case ABILITY_HUSTLE:
+			speed = (speed * 15) / 10;
+			break;
+		case ABILITY_LIGHTMETAL:
+			speed = (speed * 15) / 10;
+			break;
+		case ABILITY_HEAVYMETAL:
+			speed /= 2;
+			break;
 	}
 
 	speed = BoostSpeedByItemEffect(itemEffect, itemQuality, SPECIES(bank), speed, IsDynamaxed(bank));
@@ -1875,6 +1884,15 @@ u32 SpeedCalcMon(u8 side, struct Pokemon* mon)
 		case ABILITY_SURGESURFER:
 			if (gTerrainType == ELECTRIC_TERRAIN)
 				speed *= 2;
+			break;
+		case ABILITY_HUSTLE:
+			speed = (speed * 15) / 10;
+			break;
+		case ABILITY_LIGHTMETAL:
+			speed = (speed * 15) / 10;
+			break;
+		case ABILITY_HEAVYMETAL:
+			speed /= 2;
 			break;
 	}
 

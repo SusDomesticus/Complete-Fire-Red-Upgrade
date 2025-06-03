@@ -46,11 +46,19 @@ set_effect_battle_scripts.s
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_TargetSleepHeal:
-	setword BATTLE_STRING_LOADER SlappedAwakeString
-	printstring 0x184
-	waitmessage DELAY_1SECOND
-	refreshhpbar BANK_TARGET
-	return
+    jumpifmove MOVE_DREAMEATER DreamEaterText
+    setword BATTLE_STRING_LOADER SlappedAwakeString 
+    printstring 0x184
+    goto AfterSleepHeal
+
+DreamEaterText:
+    setword BATTLE_STRING_LOADER SlappedAwakeString
+    printstring 0x3C
+
+AfterSleepHeal:
+    waitmessage DELAY_1SECOND
+    refreshhpbar BANK_TARGET
+    return
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

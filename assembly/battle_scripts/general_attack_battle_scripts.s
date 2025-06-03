@@ -110,9 +110,25 @@ BS_002_SetPoisonChance:
 BS_003_DrainHP:
 	attackcanceler
 	accuracycheck BS_MOVE_MISSED 0x0
+	jumpifmove MOVE_FRENZYPLANT FrenzyPlantBS
 	jumpifmove MOVE_STRENGTHSAP StrengthSapBS
 	call STANDARD_DAMAGE
 	negativedamage
+	goto DrainHPBSP2
+
+
+FrenzyPlantBS:
+    call STANDARD_DAMAGE
+    negativedamage
+	waitmessage DELAY_1SECOND
+	setmoveeffect MOVE_EFFECT_RECHARGE | MOVE_EFFECT_CERTAIN | MOVE_EFFECT_AFFECTS_USER
+	seteffectwithchancetarget
+	jumpifsecondarystatus BANK_TARGET STATUS2_TRAPPED | STATUS2_SUBSTITUTE DrainHPBSP2
+	setmoveeffect MOVE_EFFECT_PREVENT_ESCAPE
+	seteffectprimary
+	printstring 0x8F
+	waitmessage DELAY_1SECOND
+	goto DrainHPBSP2
 
 DrainHPBSP2:
 	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE
@@ -193,12 +209,9 @@ BS_007_Explode:
 .global BS_008_DreamEater
 BS_008_DreamEater:
 	attackcanceler
-	jumpifstatus BANK_TARGET STATUS_SLEEP EatTheDreams
-	jumpifability BANK_TARGET ABILITY_COMATOSE EatTheDreams
 	attackstring
 	ppreduce
 	waitmessage DELAY_1SECOND
-	goto 0x81D69BE @;Target wasn't affected
 
 EatTheDreams:
 	accuracycheck BS_MOVE_MISSED 0x0
@@ -209,8 +222,8 @@ EatTheDreams:
 	jumpifability BANK_TARGET ABILITY_LIQUIDOOZE BattleScript_AbsorbLiquidOoze
 	graphicalhpupdate BANK_ATTACKER
 	datahpupdate BANK_ATTACKER
-	printstring 0x3C
-	waitmessage DELAY_1SECOND
+	setmoveeffect MOVE_EFFECT_REMOVE_PARALYSIS | MOVE_EFFECT_CERTAIN
+	seteffectwithchancetarget
 	goto BS_MOVE_FAINT
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -912,7 +925,27 @@ BattleScript_AbilityPreventsPhasingOutSkipFail:
 
 .global BS_029_HitTwoToFiveTimes
 BS_029_HitTwoToFiveTimes:
+	jumpifmove MOVE_FURYSWIPES FurySwipesBS
 	goto BS_STANDARD_HIT
+
+FurySwipesBS:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	jumpiffainted BANK_TARGET BS_MOVE_FAINT
+	jumpifmovehadnoeffect BS_MOVE_FAINT
+	jumpifstatcanbelowered BANK_TARGET STAT_DEF FurySwipes_Def
+	pause 0x10
+	goto FurySwipes_SkipAnim
+	
+FurySwipes_Def:
+	setmoveeffect MOVE_EFFECT_DEF_MINUS_1
+	seteffectwithchancetarget
+	jumpifbyte GREATERTHAN MULTISTRING_CHOOSER 0x2 BS_MOVE_FAINT
+	waitmessage DELAY_1SECOND
+	
+FurySwipes_SkipAnim:
+	goto BS_MOVE_FAINT
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -1164,6 +1197,20 @@ BS_039_RazorWind:
 	jumpifword ANDS HIT_MARKER HITMARKER_NO_ATTACKSTRING TwoTurnMovesSecondTurnBS
 	setbyte TWOTURN_STRINGID 0x0
 	call BattleScript_FirstChargingTurn
+	jumpifstatcanberaised BANK_ATTACKER STAT_SPD RazorWind_Spd
+	goto RazorWind_SkipAnim
+
+	
+RazorWind_Spd:
+	setstatchanger STAT_SPD | INCREASE_1
+	statbuffchange STAT_ATTACKER | STAT_BS_PTR | STAT_CERTAIN RazorWind_SkipAnim
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 RazorWind_SkipAnim
+	setgraphicalstatchangevalues
+	playstatchangeanimation BANK_ATTACKER, STAT_ANIM_SPD STAT_ANIM_UP
+	printfromtable 0x83FE57C
+	waitmessage DELAY_1SECOND
+
+RazorWind_SkipAnim:
 	call BattleScript_CheckPowerHerb
 	goto BS_MOVE_END
 
@@ -1330,6 +1377,7 @@ StuffCheeksBS:
 	callasm SetTempIgnoreAnimations @;So the attack animation doesn't play again
 	setstatchanger STAT_DEF | INCREASE_2
 	goto BS_BUFF_ATK_STATS + 3
+
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -1568,7 +1616,14 @@ BS_068_LowerTargetAtk1Chance:
 .global BS_069_LowerTargetDef1Chance
 BS_069_LowerTargetDef1Chance:
 	setmoveeffect MOVE_EFFECT_DEF_MINUS_1
+	jumpifmove MOVE_LANDSWRATH LandsWrathBS
 	goto BS_STANDARD_HIT
+
+LandsWrathBS:
+	seteffectwithchancetarget
+	jumpifmovehadnoeffect BS_STANDARD_HIT
+	goto BS_STANDARD_HIT
+
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -1619,6 +1674,9 @@ BS_075_SkyAttack:
 	jumpifword ANDS HIT_MARKER HITMARKER_NO_ATTACKSTRING TwoTurnMovesSecondTurnBS
 	setbyte TWOTURN_STRINGID 0x3
 	call BattleScript_FirstChargingTurn
+	setprotect
+	waitanimation
+	waitmessage DELAY_1SECOND
 	call BattleScript_CheckPowerHerb
 	goto BS_MOVE_END
 
@@ -1699,6 +1757,20 @@ PowerHerbSkipBS:
 	goto 0x81D6927
 	
 RazorWindEffectBS:
+	jumpifstatcanbelowered BANK_TARGET STAT_SPDEF RazorWind_SpDef
+	goto RazorWind_End
+	
+RazorWind_SpDef:
+	playstatchangeanimation BANK_TARGET, STAT_ANIM_SPDEF STAT_ANIM_DOWN
+	setstatchanger STAT_SPDEF | DECREASE_2
+	statbuffchange STAT_TARGET | STAT_BS_PTR | STAT_CERTAIN RazorWind_End
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 RazorWind_End
+	setgraphicalstatchangevalues
+	printfromtable 0x83FE57C
+	waitmessage DELAY_1SECOND
+	goto RazorWind_End
+	
+RazorWind_End:
 	setmoveeffect MOVE_EFFECT_FLINCH
 	goto 0x81D6927
 	
@@ -1748,10 +1820,147 @@ BS_079_Substitute:
 
 .global BS_080_Recharge
 BS_080_Recharge:
+	jumpifmove MOVE_HYPERBEAM HyperBeamBS
+	jumpifmove MOVE_HYDROCANNON HydroCannonBS
+	jumpifmove MOVE_BLASTBURN BlastBurnBS
+	jumpifmove MOVE_GIGAIMPACT GigaImpactBS
+	jumpifmove MOVE_ROAROFTIME RoarOfTimeBS
+	jumpifmove MOVE_ROCKWRECKER RockWreckerBS
 	attackcanceler
 	accuracycheck BS_MOVE_MISSED 0x0
 	setmoveeffect MOVE_EFFECT_RECHARGE | MOVE_EFFECT_CERTAIN | MOVE_EFFECT_AFFECTS_USER
 	goto BS_HIT_FROM_ATTACKSTRING
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+HyperBeamBS:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	jumpiffainted BANK_TARGET BS_MOVE_FAINT
+	setmoveeffect MOVE_EFFECT_RECHARGE | MOVE_EFFECT_CERTAIN | MOVE_EFFECT_AFFECTS_USER
+	seteffectwithchancetarget
+	jumpifmovehadnoeffect BS_MOVE_FAINT
+	jumpifstatcanbelowered BANK_TARGET STAT_ATK HyperBeam_Atk
+	jumpifstatcanbelowered BANK_TARGET STAT_SPATK HyperBeam_Atk
+	pause 0x10
+	goto HyperBeam_SkipAnim
+
+HyperBeam_Atk:
+	waitanimation
+	playstatchangeanimation BANK_TARGET, STAT_ANIM_ATK | STAT_ANIM_SPATK, STAT_ANIM_DOWN | STAT_ANIM_ONLY_MULTIPLE
+	
+HyperBeam_SkipAnim:
+	setbyte FORM_COUNTER 0x0
+	playstatchangeanimation BANK_TARGET, STAT_ANIM_ATK STAT_ANIM_DOWN
+	setstatchanger STAT_ATK | DECREASE_3
+	statbuffchange STAT_TARGET | STAT_BS_PTR HyperBeam_SpAtk
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x3 HyperBeam_SpAtk
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x4 BS_MOVE_FAINT
+	printfromtable 0x83FE588
+	waitmessage DELAY_1SECOND
+
+HyperBeam_SpAtk:
+	playstatchangeanimation BANK_TARGET, STAT_ANIM_SPATK, STAT_ANIM_DOWN
+	setstatchanger STAT_SPATK | DECREASE_3
+	statbuffchange STAT_TARGET | STAT_BS_PTR BS_MOVE_FAINT
+	jumpifbyte GREATERTHAN MULTISTRING_CHOOSER 0x2 BS_MOVE_FAINT
+	printfromtable 0x83FE588
+	waitmessage DELAY_1SECOND
+	goto BS_MOVE_FAINT
+
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+HydroCannonBS:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	jumpiffainted BANK_TARGET BS_MOVE_FAINT
+	setmoveeffect MOVE_EFFECT_RECHARGE | MOVE_EFFECT_CERTAIN | MOVE_EFFECT_AFFECTS_USER
+	seteffectwithchancetarget
+	jumpifmovehadnoeffect BS_MOVE_FAINT
+	jumpifstatcanbelowered BANK_TARGET STAT_SPD HydroCannon_Spd
+	jumpifstatcanbelowered BANK_TARGET STAT_ACC HydroCannon_Spd
+	pause 0x10
+	goto HydroCannon_SkipAnim
+
+HydroCannon_Spd:
+	waitanimation
+	playstatchangeanimation BANK_TARGET, STAT_ANIM_SPD | STAT_ANIM_ACC, STAT_ANIM_DOWN | STAT_ANIM_ONLY_MULTIPLE
+	
+HydroCannon_SkipAnim:
+	setbyte FORM_COUNTER 0x0
+	playstatchangeanimation BANK_TARGET, STAT_ANIM_SPD STAT_ANIM_DOWN
+	setstatchanger STAT_SPD | DECREASE_3
+	statbuffchange STAT_TARGET | STAT_BS_PTR HydroCannon_Acc
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x3 HydroCannon_Acc
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x4 BS_MOVE_FAINT
+	printfromtable 0x83FE588
+	waitmessage DELAY_1SECOND
+
+HydroCannon_Acc:
+	playstatchangeanimation BANK_TARGET, STAT_ANIM_ACC, STAT_ANIM_DOWN
+	setstatchanger STAT_ACC | DECREASE_3
+	statbuffchange STAT_TARGET | STAT_BS_PTR BS_MOVE_FAINT
+	jumpifbyte GREATERTHAN MULTISTRING_CHOOSER 0x2 BS_MOVE_FAINT
+	printfromtable 0x83FE588
+	waitmessage DELAY_1SECOND
+	goto BS_MOVE_FAINT
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+BlastBurnBS:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+    call STANDARD_DAMAGE
+	setmoveeffect MOVE_EFFECT_RECHARGE | MOVE_EFFECT_CERTAIN | MOVE_EFFECT_AFFECTS_USER
+	seteffectwithchancetarget
+	setmoveeffect MOVE_EFFECT_BURN
+	seteffectwithchancetarget
+	goto BS_MOVE_FAINT
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+GigaImpactBS:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+    call STANDARD_DAMAGE
+	setmoveeffect MOVE_EFFECT_RECHARGE | MOVE_EFFECT_CERTAIN | MOVE_EFFECT_AFFECTS_USER
+	seteffectwithchancetarget
+	setmoveeffect MOVE_EFFECT_PARALYSIS
+	seteffectwithchancetarget
+	goto BS_MOVE_FAINT
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+RoarOfTimeBS:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+    call STANDARD_DAMAGE
+	setmoveeffect MOVE_EFFECT_RECHARGE | MOVE_EFFECT_CERTAIN | MOVE_EFFECT_AFFECTS_USER
+	seteffectwithchancetarget
+	setmoveeffect MOVE_EFFECT_FREEZE
+	seteffectwithchancetarget
+	goto BS_MOVE_FAINT
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+RockWreckerBS:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	setmoveeffect MOVE_EFFECT_RECHARGE | MOVE_EFFECT_CERTAIN | MOVE_EFFECT_AFFECTS_USER
+	seteffectwithchancetarget
+	jumpifmovehadnoeffect BS_MOVE_FAINT
+	setbyte STAT_ANIM_PLAYED 0x0
+	playstatchangeanimation BANK_ATTACKER, STAT_ANIM_DEF, STAT_ANIM_UP | STAT_ANIM_IGNORE_ABILITIES
+	setstatchanger STAT_DEF | INCREASE_6
+	statbuffchange STAT_ATTACKER | STAT_BS_PTR | STAT_CERTAIN BS_MOVE_FAINT
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 BS_MOVE_FAINT
+	printfromtable 0x83FE57C
+	waitmessage DELAY_1SECOND
+	goto BS_MOVE_FAINT
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -1857,6 +2066,7 @@ BattleScript_ProtectedByAromaVeil:
 
 .global BS_087_SeismicToss
 BS_087_SeismicToss:
+	jumpifmove MOVE_NIGHTSHADE NightShadeBS
 	attackcanceler
 	accuracycheck BS_MOVE_MISSED 0x0
 	attackstring
@@ -1866,6 +2076,28 @@ BS_087_SeismicToss:
 	nightshadedamageeffect
 	adjustsetdamage
 	goto BS_HIT_FROM_ATTACKANIMATION
+
+NightShadeBS:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+	attackstring
+	ppreduce
+	attackanimation
+	waitanimation
+	nightshadedamageeffect
+	adjustsetdamage
+	flash BANK_TARGET
+	waitstateatk
+	graphicalhpupdate BANK_TARGET
+	datahpupdate BANK_TARGET
+	typecalc2
+	bicbyte OUTCOME OUTCOME_SUPER_EFFECTIVE | OUTCOME_NOT_VERY_EFFECTIVE
+	negativedamage
+	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE
+	jumpifability BANK_TARGET ABILITY_LIQUIDOOZE BattleScript_AbsorbLiquidOoze
+	graphicalhpupdate BANK_ATTACKER
+	datahpupdate BANK_ATTACKER
+	goto BS_MOVE_FAINT
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -3002,13 +3234,15 @@ BS_145_SkullBash:
 	setbyte TWOTURN_STRINGID, 0x2
 	call BattleScript_FirstChargingTurn
 	jumpifmove MOVE_METEORBEAM BS_MeteorBeam
-	setstatchanger STAT_DEF | INCREASE_1
-	statbuffchange STAT_ATTACKER | STAT_BS_PTR | STAT_CERTAIN BS_MOVE_END
-	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 BS_MOVE_END
+	setstatchanger STAT_DEF | INCREASE_2
+	statbuffchange STAT_ATTACKER | STAT_BS_PTR | STAT_CERTAIN SkullBash_End
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 SkullBash_End
 	setgraphicalstatchangevalues
 	playanimation BANK_ATTACKER ANIM_STAT_BUFF ANIM_ARG_1
 	printfromtable 0x83FE57C
 	waitmessage DELAY_1SECOND
+	
+SkullBash_End:
 	call BattleScript_CheckPowerHerb
 	goto BS_MOVE_END
 
@@ -4923,6 +5157,8 @@ BS_231_AttackBlockers:
 	jumpifmove MOVE_EMBARGO EmbargoBS
 	jumpifmove MOVE_POWDER PowderBS
 	jumpifmove MOVE_TELEKINESIS TelekinesisBS
+	jumpifmove MOVE_XSCISSOR XScissorBS
+	jumpifmove MOVE_PUNISHMENT XScissorBS
 	
 HealBlockBS:
 	jumpifbehindsubstitute BANK_TARGET FAILED_PRE
@@ -4990,6 +5226,22 @@ ThroatChopBS:
 	prefaintmoveendeffects 0x0
 	faintpokemonaftermove
 	goto BS_MOVE_END
+
+XScissorBS:
+	jumpifbehindsubstitute BANK_TARGET 0x81D6927
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	jumpifcounter BANK_TARGET HEAL_BLOCK_TIMERS NOTEQUALS 0x0 BS_MOVE_END
+	jumpifabilitypresenttargetfield ABILITY_AROMAVEIL BattleScript_ProtectedByAromaVeil
+	callasm SetHealBlockTimer
+	seteffectwithchancetarget
+	prefaintmoveendeffects 0x0
+	faintpokemonaftermove
+	setword BATTLE_STRING_LOADER HealBlockSetString
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	goto BS_MOVE_END
+
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

@@ -513,7 +513,7 @@ u8 TurnBasedEffects(void)
 				&& !BATTLER_MAX_HP(gActiveBattler)
 				&& !IsHealBlocked(gActiveBattler))
 				{
-					gBattleMoveDamage = GetBaseMaxHP(gActiveBattler) / 16;
+					gBattleMoveDamage = GetBaseMaxHP(gActiveBattler) / 4;
 					if (ITEM_EFFECT(gActiveBattler) == ITEM_EFFECT_BIG_ROOT)
 						gBattleMoveDamage = (gBattleMoveDamage * 130) / 100;
 					if (gBattleMoveDamage == 0)
@@ -531,7 +531,7 @@ u8 TurnBasedEffects(void)
 				&& !BATTLER_MAX_HP(gActiveBattler)
 				&& !IsHealBlocked(gActiveBattler))
 				{
-					gBattleMoveDamage = GetBaseMaxHP(gActiveBattler) / 16;
+					gBattleMoveDamage = GetBaseMaxHP(gActiveBattler) / 3;
 					if (ITEM_EFFECT(gActiveBattler) == ITEM_EFFECT_BIG_ROOT)
 						gBattleMoveDamage = (gBattleMoveDamage * 13) / 10;
 					if (gBattleMoveDamage == 0)

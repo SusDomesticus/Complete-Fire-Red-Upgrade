@@ -2540,13 +2540,17 @@ void atk87_stockpiletohpheal(void)
 }
 
 void atk88_negativedamage(void) {
-	if (gCurrentMove == MOVE_OBLIVIONWING || MOVE_DRAININGKISS)
+	if (gCurrentMove == MOVE_OBLIVIONWING || gCurrentMove == MOVE_DRAININGKISS)
 		gBattleMoveDamage = udivsi(75 * gHpDealt, 100);
+	else if (gCurrentMove == MOVE_NIGHTSHADE)
+		gBattleMoveDamage = gHpDealt;
+	else if (gCurrentMove == MOVE_DREAMEATER || gCurrentMove == MOVE_FRENZYPLANT)
+		gBattleMoveDamage = gHpDealt;
 	else
 		gBattleMoveDamage = (gHpDealt / 2);
 
-	if (ITEM_EFFECT(gBankAttacker) == ITEM_EFFECT_BIG_ROOT)
-		gBattleMoveDamage = udivsi(130 * gHpDealt, 100);
+			if (ITEM_EFFECT(gBankAttacker) == ITEM_EFFECT_BIG_ROOT)
+		gBattleMoveDamage = udivsi(13 * gHpDealt, 10);
 
 	gBattleMoveDamage *= -1;
 

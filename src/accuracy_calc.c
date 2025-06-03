@@ -425,8 +425,9 @@ static u32 AccuracyCalcPassDefAbilityItemEffect(u16 move, u8 bankAtk, u8 bankDef
 	calc = udivsi(calc, gAccuracyStageRatios[buff].divisor);
 
 	switch (atkAbility) {
+		case ABILITY_KEENEYE:
 		case ABILITY_COMPOUNDEYES:
-			calc = udivsi((calc * 130), 100); // 1.3 Compound Eyes boost
+			calc = udivsi((calc * 200), 100); // 1.3 Compound Eyes boost
 			break;
 
 		case ABILITY_HUSTLE:
@@ -527,6 +528,7 @@ u32 VisualAccuracyCalc_NoTarget(u16 move, u8 bankAtk)
 	calc = udivsi(calc, gAccuracyStageRatios[acc].divisor);
 
 	switch (atkAbility) {
+		case ABILITY_KEENEYE:
 		case ABILITY_COMPOUNDEYES:
 			calc = udivsi((calc * 130), 100); // 1.3 Compound Eyes boost
 			break;
