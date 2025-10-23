@@ -383,6 +383,7 @@ u8 TurnBasedEffects(void)
 						case ABILITY_ICEBODY:
 						case ABILITY_SOLARPOWER:
 						case ABILITY_EVAPORATE:
+						case ABILITY_WATERVEIL:
 							if (AbilityBattleEffects(ABILITYEFFECT_ENDTURN, gActiveBattler, 0, 0, 0))
 								effect++;
 							break;

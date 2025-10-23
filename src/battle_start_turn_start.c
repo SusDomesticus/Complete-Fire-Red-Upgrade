@@ -2299,8 +2299,10 @@ u32 SpeedCalc(u8 bank)
 				speed *= 2;
 			break;
 		case ABILITY_SLOWSTART:
-			if (gNewBS->SlowStartTimers[bank])
+			if (gNewBS->SlowStartTimers[bank]) // Slow Start still active
 				speed /= 2;
+			else // Slow Start ended
+				speed = (speed * 15) / 10;
 			break;
 		case ABILITY_SURGESURFER:
 			if (gTerrainType == ELECTRIC_TERRAIN)

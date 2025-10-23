@@ -3586,6 +3586,90 @@ s32 GetPsywaveDamage(u8 level, u8 randDamage)
 	return MathMax(1, (level * (randDamage + 50)) / 100);
 }
 
+
+void atkA1_counterdamagecalculator(void) {
+	u8 atkSide = SIDE(gBankAttacker);
+	u8 defSidePhysical = SIDE(gProtectStructs[gBankAttacker].physicalBank);
+	u8 defSideSpecial = SIDE(gProtectStructs[gBankAttacker].specialBank);
+
+	// First check for physical damage
+	if (gProtectStructs[gBankAttacker].physicalDmg 
+	 && atkSide != defSidePhysical 
+	 && gBattleMons[gProtectStructs[gBankAttacker].physicalBank].hp)
+	{
+		gBattleMoveDamage = gProtectStructs[gBankAttacker].physicalDmg * 2;
+
+		if (IsMoveRedirectedByFollowMe(gCurrentMove, gBankAttacker, defSidePhysical))
+			gBankTarget = gSideTimers[defSidePhysical].followmeTarget;
+		else
+			gBankTarget = gProtectStructs[gBankAttacker].physicalBank;
+
+		gBattlescriptCurrInstr += 5;
+	}
+	// Then check for special damage
+	else if (gProtectStructs[gBankAttacker].specialDmg 
+		  && atkSide != defSideSpecial 
+		  && gBattleMons[gProtectStructs[gBankAttacker].specialBank].hp)
+	{
+		gBattleMoveDamage = (gProtectStructs[gBankAttacker].specialDmg * 15) / 10; // 1.5x
+
+		if (IsMoveRedirectedByFollowMe(gCurrentMove, gBankAttacker, defSideSpecial))
+			gBankTarget = gSideTimers[defSideSpecial].followmeTarget;
+		else
+			gBankTarget = gProtectStructs[gBankAttacker].specialBank;
+
+		gBattlescriptCurrInstr += 5;
+	}
+	else
+	{
+		gSpecialStatuses[gBankAttacker].ppNotAffectedByPressure = 1;
+		gBattlescriptCurrInstr = T1_READ_PTR(gBattlescriptCurrInstr + 1); // fail
+	}
+}
+
+
+void atkA2_mirrorcoatdamagecalculator(void) {
+	u8 atkSide = SIDE(gBankAttacker);
+	u8 defSideSpecial = SIDE(gProtectStructs[gBankAttacker].specialBank);
+	u8 defSidePhysical = SIDE(gProtectStructs[gBankAttacker].physicalBank);
+
+	// First check for special damage
+	if (gProtectStructs[gBankAttacker].specialDmg
+	 && atkSide != defSideSpecial
+	 && gBattleMons[gProtectStructs[gBankAttacker].specialBank].hp)
+	{
+		gBattleMoveDamage = gProtectStructs[gBankAttacker].specialDmg * 2;
+
+		if (IsMoveRedirectedByFollowMe(gCurrentMove, gBankAttacker, defSideSpecial))
+			gBankTarget = gSideTimers[defSideSpecial].followmeTarget;
+		else
+			gBankTarget = gProtectStructs[gBankAttacker].specialBank;
+
+		gBattlescriptCurrInstr += 5;
+	}
+	// Then check for physical damage
+	else if (gProtectStructs[gBankAttacker].physicalDmg
+		  && atkSide != defSidePhysical
+		  && gBattleMons[gProtectStructs[gBankAttacker].physicalBank].hp)
+	{
+		gBattleMoveDamage = (gProtectStructs[gBankAttacker].physicalDmg * 15) / 10; // 1.5×
+
+		if (IsMoveRedirectedByFollowMe(gCurrentMove, gBankAttacker, defSidePhysical))
+			gBankTarget = gSideTimers[defSidePhysical].followmeTarget;
+		else
+			gBankTarget = gProtectStructs[gBankAttacker].physicalBank;
+
+		gBattlescriptCurrInstr += 5;
+	}
+	else
+	{
+		gSpecialStatuses[gBankAttacker].ppNotAffectedByPressure = 1;
+		gBattlescriptCurrInstr = T1_READ_PTR(gBattlescriptCurrInstr + 1); // fail
+	}
+}
+
+
+/*
 void atkA1_counterdamagecalculator(void) {
 	u8 atkSide = SIDE(gBankAttacker);
 	u8 defSide = SIDE(gProtectStructs[gBankAttacker].physicalBank);
@@ -3606,7 +3690,10 @@ void atkA1_counterdamagecalculator(void) {
 		gBattlescriptCurrInstr = T1_READ_PTR(gBattlescriptCurrInstr + 1);
 	}
 }
+*/
 
+
+/*
 void atkA2_mirrorcoatdamagecalculator(void) {
 	u8 atkSide = SIDE(gBankAttacker);
 	u8 defSide = SIDE(gProtectStructs[gBankAttacker].specialBank);
@@ -3627,6 +3714,8 @@ void atkA2_mirrorcoatdamagecalculator(void) {
 		gBattlescriptCurrInstr = T1_READ_PTR(gBattlescriptCurrInstr + 1);
 	}
 }
+*/
+
 
 void atkA3_disablelastusedattack(void)
 {

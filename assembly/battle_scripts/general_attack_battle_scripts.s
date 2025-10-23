@@ -2615,6 +2615,15 @@ RolloutCheckAccBS:
 RolloutHitBS:
 	typecalc2
 	rolloutdamagecalculation
+	setstatchanger STAT_SPD | INCREASE_1
+	statbuffchange STAT_ATTACKER | STAT_BS_PTR | STAT_CERTAIN SkipRolloutStatBuff
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 SkipRolloutStatBuff
+	setgraphicalstatchangevalues
+	playanimation BANK_ATTACKER ANIM_STAT_BUFF ANIM_ARG_1
+	printfromtable gStatUpStringIds
+	waitmessage DELAY_1SECOND
+	
+SkipRolloutStatBuff:
 	goto BS_HIT_FROM_DAMAGE_CALC
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -3250,7 +3259,7 @@ BS_145_SkullBash:
 	setbyte TWOTURN_STRINGID, 0x2
 	call BattleScript_FirstChargingTurn
 	jumpifmove MOVE_METEORBEAM BS_MeteorBeam
-	setstatchanger STAT_DEF | INCREASE_1
+	setstatchanger STAT_DEF | INCREASE_2
 	statbuffchange STAT_ATTACKER | STAT_BS_PTR | STAT_CERTAIN SkipSkullBashStatBuff
 	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 SkipSkullBashStatBuff
 	setgraphicalstatchangevalues

@@ -1421,7 +1421,24 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, u8 ability, u8 special, u16 moveArg)
 					}
 					break;
 
+				case ABILITY_WATERVEIL:
+					if (!BATTLER_MAX_HP(bank))
+					{
+						BattleScriptPushCursorAndCallback(BattleScript_RainDishActivates);
+						gBattleMoveDamage = MathMax(1, GetBaseMaxHP(bank) / 10);
+						gBattleMoveDamage *= -1;
+						effect++;
+					}
+					break;
+
 				case ABILITY_HEALER:
+					if (!BATTLER_MAX_HP(bank))
+					{
+						BattleScriptPushCursorAndCallback(BattleScript_RainDishActivates);
+						gBattleMoveDamage = MathMax(1, GetBaseMaxHP(bank) / 10);
+						gBattleMoveDamage *= -1;
+						effect++;
+					}
 					if (IS_DOUBLE_BATTLE
 					&& BATTLER_ALIVE(PARTNER(bank))
 					&& gBattleMons[PARTNER(bank)].status1
@@ -2070,7 +2087,7 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, u8 ability, u8 special, u16 moveArg)
 				&& BATTLER_ALIVE(gBankAttacker)
 				&& gBankAttacker != bank
 				&& ABILITY(gBankAttacker) != ABILITY_MAGICGUARD
-				&& CheckContact(move, gBankAttacker, bank)
+				//&& CheckContact(move, gBankAttacker, bank)
 				&& !BATTLER_ALIVE(bank)
 				&& !ABILITY_ON_FIELD(ABILITY_DAMP))
 				{

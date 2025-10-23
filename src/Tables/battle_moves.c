@@ -1093,7 +1093,7 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_SUBMISSION] =
 	{
 		.effect = EFFECT_RECOIL,
-		.power = 80,
+		.power = 90,
 		.type = TYPE_FIGHTING,
 		.accuracy = 80,
 		.pp = 20,
@@ -1173,7 +1173,7 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_ABSORB] =
 	{
 		.effect = EFFECT_ABSORB,
-		.power = 25,
+		.power = 45,
 		.type = TYPE_GRASS,
 		.accuracy = 100,
 		.pp = 25,
@@ -1189,7 +1189,7 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_MEGADRAIN] =
 	{
 		.effect = EFFECT_ABSORB,
-		.power = 40,
+		.power = 60,
 		.type = TYPE_GRASS,
 		.accuracy = 100,
 		.pp = 15,
@@ -4301,13 +4301,13 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_FOCUSPUNCH] =
 	{
 		.effect = EFFECT_FOCUS_PUNCH,
-		.power = 200,
+		.power = 150,
 		.type = TYPE_FIGHTING,
 		.accuracy = 100,
-		.pp = 20,
+		.pp = 10,
 		.secondaryEffectChance = 0,
 		.target = MOVE_TARGET_SELECTED,
-		.priority = 253,
+		.priority = 0,
 		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED,
 		.z_move_power = 200,
 		.split = SPLIT_PHYSICAL,
@@ -5820,8 +5820,8 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_AQUATAIL] =
 	{
-		.effect = EFFECT_RECOIL,
-		.power = 120,
+		.effect = EFFECT_HIT,
+		.power = 90,
 		.type = TYPE_WATER,
 		.accuracy = 100,
 		.pp = 10,
@@ -8809,7 +8809,7 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_CRUSHGRIP] =
 	{
 		.effect = EFFECT_HIT,
-		.power = 1,
+		.power = 80,
 		.type = TYPE_NORMAL,
 		.accuracy = 100,
 		.pp = 5,
@@ -9628,12 +9628,12 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_HIGHHORSEPOWER] =
 	{
-		.effect = EFFECT_HIT,
+		.effect = EFFECT_DEFENSE_DOWN_HIT,
 		.power = 95,
 		.type = TYPE_GROUND,
 		.accuracy = 95,
 		.pp = 10,
-		.secondaryEffectChance = 0,
+		.secondaryEffectChance = 30,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
 		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
@@ -12155,13 +12155,13 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_WAVECRASH] =
 	{
 		.effect = EFFECT_HIT,
-		.power = 75,
+		.power = 120,
 		.type = TYPE_WATER,
 		.accuracy = 100,
 		.pp = 10,
 		.secondaryEffectChance = 0,
 		.target = MOVE_TARGET_SELECTED,
-		.priority = 1, //"Raises user's action speed" is said about PLA's equivalent to Priority moves
+		.priority = 0, //"Raises user's action speed" is said about PLA's equivalent to Priority moves
 		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
 		.z_move_power = 140,
 		.split = SPLIT_PHYSICAL,
@@ -12191,7 +12191,7 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_MOUNTAINGALE] =
 	{
-		.effect = EFFECT_FLINCH_HIT,
+		.effect = EFFECT_FREEZE_HIT,
 		#ifdef ACTUAL_PLA_MOVE_POWERS
 		.power = 100,
 		.z_move_power = 180,

@@ -528,7 +528,7 @@ Stamina
 Steelworker
 
 #org @NAME_FULL_METAL_BODY
-Full Metal Body
+Metal Body
 
 #org @NAME_TRIAGE
 Triage
@@ -796,25 +796,25 @@ Turboblaze
 Teravolt
 
 #org @gText_AbilityName_ChillingNeigh
-Chilling Neigh
+Chilly Neigh
 
 #org @gText_AbilityName_Libero
 Libero
 
 #org @gText_AbilityName_TanglingHair
-Tangling Hair
+TanglingHair
 
 #org @gText_AbilityName_WimpOut
 Wimp Out
 
 #org @gText_AbilityName_QueenlyMajesty
-Queenly Majesty
+QueenMajesty
 
 #org @gText_AbilityName_PowerOfAlchemy
-Alchemic Power
+AlchemyPower
 
 #org @gText_AbilityName_PropellerTail
-Propeller Tail
+Propel Tail
 
 //Unbound Custom Abilities//
 
@@ -831,7 +831,7 @@ Evaporate
 Fiery Neigh
 
 #org @gText_AbilityName_ShockingNeigh
-Shocking Neigh
+Zappy Neigh
 
 #org @gText_AbilityName_Pride
 Pride
@@ -846,7 +846,7 @@ Subterfuge
 Honey Armor
 
 #org @gText_AbilityName_TanglingWool
-Tangling Wool
+TangledWool
 
 #org @gText_AbilityName_BrainBond
 Brain Bond
@@ -855,7 +855,7 @@ Brain Bond
 Grass Dash
 
 #org @gText_AbilityName_SlipperyTail
-Slippery Tail
+SlipperyTail
 
 #org @gText_AbilityName_DrillBeak
 Drill Beak
@@ -876,7 +876,7 @@ Icy Skin
 Dusty Scales
 
 #org @gText_AbilityName_CrabbyTactics
-Crabby Tactics
+Crab Tactics
 
 #org @gText_AbilityName_FaceShield
 Face Shield
