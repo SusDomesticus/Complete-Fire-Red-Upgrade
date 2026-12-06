@@ -36,6 +36,7 @@
 #include "../include/script_menu.h"
 #include "../include/sound.h"
 #include "../include/string_util.h"
+#include "../include/start_menu.h"
 
 #include "../include/constants/flags.h"
 #include "../include/constants/items.h"
@@ -46,6 +47,7 @@
 #include "../include/constants/trainers.h"
 #include "../include/constants/trainer_classes.h"
 
+#include "../include/new/debug_main_menu.h"
 #include "../include/new/dexnav.h"
 #include "../include/new/dynamic_ow_pals.h"
 #include "../include/new/item.h"
@@ -54,11 +56,13 @@
 #include "../include/new/util.h"
 #include "../include/new/multi.h"
 #include "../include/new/overworld.h"
+#include "../include/new/hm_check.h"
 #include "../include/new/overworld_data.h"
 #include "../include/new/party_menu.h"
 #include "../include/new/read_keys.h"
 #include "../include/new/wild_encounter.h"
 #include "../include/save.h"
+#include "../include/new/wild_encounter_ow.h"
 
 /*
 overworld.c
@@ -1482,6 +1486,9 @@ bool8 TryStartStepCountScript(u16 metatileBehavior)
 		return FALSE;
 
 	gDexNavCooldown = FALSE; //Pokemon can be found with the DexNav again
+	#ifdef OW_WILD_ENCOUNTERS
+	EnsureOWEUpdateTask();
+	#endif
 	UpdateHappinessStepCounter();
 	UpdateJPANStepCounters();
 	#ifdef UNBOUND
@@ -1514,9 +1521,7 @@ bool8 TryStartStepCountScript(u16 metatileBehavior)
 		}
 
 		#ifdef DEXNAV_DETECTOR_MODE
-		extern bool8 GetGen8SpeciesForDexNavDetectorMode(u8 blockProperties);
 		if (FlagGet(FLAG_SYS_DEXNAV)
-		&& FlagGet(FLAG_GEN_8_PLACED_IN_GAME)
 		&& VarGet(VAR_R_BUTTON_MODE) == OPTIONS_R_BUTTON_MODE_DEXNAV //Only when player is trying to use the DexNav to find Pokemon
 		&& (Random() % 10) == 0 //Adjust rate so it doesn't happen as often
 		&& Overworld_GetFlashLevel() == 0 //DexNav can't be used here in general
@@ -1960,7 +1965,7 @@ s32 DoPoisonFieldEffect(void)
 	for (i = 0; i < PARTY_SIZE; i++)
 	{
 		mon = &gPlayerParty[i];
-		u8 ability = GetMonAbility(mon);
+		ability_t ability = GetMonAbility(mon);
 		if (GetMonData(mon, MON_DATA_SPECIES, NULL) != SPECIES_NONE
 		&& GetMonPrimaryAilments(mon->condition) == AILMENT_PSN
 		&& ability != ABILITY_POISONHEAL && ability != ABILITY_MAGICGUARD)
@@ -2392,42 +2397,9 @@ bool8 MetatileBehavior_IsRockClimbableWall(u8 behaviour)
 	return behaviour == MB_ROCK_CLIMB_WALL;
 }
 
-u8 PartyHasMonWithFieldMovePotential(u16 move, unusedArg u16 item, u8 surfingType)
+u8 PartyHasMonWithFieldMovePotential(u16 move, u16 item, u8 surfingType)
 {
-	bool8 isSurfing = TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING);
-
-	if (surfingType == 0
-	|| (surfingType == SHOULDNT_BE_SURFING && !isSurfing)
-	|| (surfingType == SHOULD_BE_SURFING && isSurfing))
-	{
-		#ifdef ONLY_CHECK_ITEM_FOR_HM_USAGE
-		bool8 hasHM = CheckBagHasItem(item, 1) > 0;
-		#endif
-
-		for (u32 i = 0; i < PARTY_SIZE; ++i)
-		{
-			struct Pokemon* mon = &gPlayerParty[i];
-
-			if (GetMonData(mon, MON_DATA_SPECIES, NULL) != SPECIES_NONE
-			&& !GetMonData(mon, MON_DATA_IS_EGG, NULL))
-			{
-				#ifdef ONLY_CHECK_ITEM_FOR_HM_USAGE
-				if (hasHM //Must have HM to prevent softlocks
-				&& (MonKnowsMove(mon, move) || CanMonLearnTMTutor(mon, item, 0) == CAN_LEARN_MOVE))
-					return i;
-				#else
-				if (MonKnowsMove(mon, move))
-					return i;
-				#endif
-			}
-		}
-	}
-
-	#ifdef DEBUG_HMS
-		return 0;
-	#endif
-
-	return PARTY_SIZE;
+	return FindPartyMonForFieldMove(move, item, surfingType); //hm_check.c: knows it > (HM item + can learn / type)
 }
 
 bool8 IsPlayerSurfingNorthOrSouth(void)
@@ -2477,6 +2449,10 @@ const u8* GetInteractedWaterScript(unusedArg u32 unused1, u8 metatileBehavior, u
 	#ifndef UNBOUND
 	if (MetatileBehavior_IsFastCurrent(metatileBehavior))
 	{
+		#ifdef ONLY_CHECK_ITEM_FOR_HM_USAGE
+		item = ITEM_HM03_SURF; //Was never set before this check, so the HM item check always failed here
+		#endif
+
 		if (
 		#ifdef FLAG_BOUGHT_ADM
 		FlagGet(FLAG_BOUGHT_ADM) ||
@@ -2840,6 +2816,10 @@ void WarpFadeOutScreen(void)
 }
 
 //Stuff to do with pressing buttons in the field//
+#ifdef DEBUG_OVERWORLD_MENU
+extern const u8 SystemScript_DebugMenu[];
+#endif
+
 static const u8* sRegisteredItemStringVars[][2] =
 {
 	{gStringVar7, gText_RegisteredItemSelectButton},
@@ -2856,10 +2836,31 @@ void FieldCheckIfPlayerPressedLButton(struct FieldInput* input, u16 newKeys)
 		input->pressedLButton = TRUE;
 }
 
+extern void FollowMe_SyncFacingWithPlayer(void);
 bool8 ProcessNewFieldPlayerInput(struct FieldInput* input)
 {
+	UpdateAutomaticFollowerMon();
+	FollowMe_SyncFacingWithPlayer();
+
 	if (IsDexNavHudActive())
 		return FALSE; //Can't force close this
+
+	u8 lrActions = (input->pressedLButton ? 1 : 0) | ((input->pressedRButton && JOY_NEW(R_BUTTON)) ? 2 : 0);
+
+	#ifdef DEBUG_OVERWORLD_MENU
+	if (DebugMenuComboPressed()
+	&& !ScriptContext2_IsEnabled() && !gPaletteFade->active && !InUnionRoom())
+	{
+		DismissMapNamePopup();
+		ScriptContext2_Enable();
+		#ifdef DEBUG_EXPANSION_MENU
+		DebugMainMenu_Open();
+		#else
+		ScriptContext1_SetupScript(SystemScript_DebugMenu);
+		#endif
+		return TRUE;
+	}
+	#endif
 
 	if (input->pressedSelectButton && UseRegisteredKeyItemOnField())
     {
@@ -2867,13 +2868,13 @@ bool8 ProcessNewFieldPlayerInput(struct FieldInput* input)
         return TRUE;
     }
 
-	if (input->pressedLButton && StartLButtonFunc())
+	if ((lrActions & 1) && StartLButtonFunc())
 	{
 		gInputToStoreInQuestLogMaybe.pressedRButton = TRUE;
 		return TRUE;
 	}
 
-	if (input->pressedRButton && JOY_NEW(R_BUTTON) //Not when held!
+	if ((lrActions & 2)
 	&& StartRButtonFunc())
 	{
 		gInputToStoreInQuestLogMaybe.pressedRButton = TRUE;
@@ -3088,16 +3089,37 @@ const union AnimCmd gEventObjectImageAnim_RunEast[] =
 };
 #endif
 
-/*
-#define ReturnFieldOpenedMenu ((void*)0x0807E3BD)
-void CB2_ReturnToFieldWithOpenMenu(void)
+static bool8 ReturnFieldOpenedMenuWithFollowerPalette(void)
 {
-    FieldClearVBlankHBlankCallbacks(); 
-    gFieldCallback2 = ReturnFieldOpenedMenu;
-	if (FlagGet(FLAG_FOLLOWER_POKEMON) && gFollowerState.inProgress)
-    	UpdateFollowerMonSprite();
-    CB2_ReturnToField();
+    // Use the FireRed callback mapped in BPRE.ld. A fixed free-space address
+    // depends on an external patch and can point to empty ROM instead of code.
+    bool8 result = FieldCB_ReturnToFieldOpenStartMenu();
+
+    // The field reload restores the normal object palette after the follower
+    // has already been recreated. Reapply the lead Pokemon's palette only
+    // after the original open-menu callback has finished that work.
+    ChangeFollowerPalette();
+    return result;
 }
+
+#define CB2_StartMenu ((void (*)(void))0x0871A9E1)
+
+void CB2_ReturnToFieldWithOpenMenuHook(void)
+{
+	#ifdef BW_START_MENU_COMPATIBILITY
+	sStartMenuPtr = Calloc(sizeof(struct StartMenuResources));
+	sStartMenuPtr->cursorpos[0] = VarGet(0x8000); 
+	sStartMenuPtr->cursorpos[1] = VarGet(0x8001);
+	ChangeFollowerPalette();
+	SetMainCallback2(CB2_StartMenu);
+	#else
+    FieldClearVBlankHBlankCallbacks();
+    gFieldCallback2 = ReturnFieldOpenedMenuWithFollowerPalette;
+    CB2_ReturnToField();
+	#endif
+}
+
+/*
 static u16 GetTrainerAFlag(void)
 {
     return FLAG_TRAINER_FLAG_START + gTrainerBattleOpponent_A;
@@ -3256,6 +3278,7 @@ void CB2_WhiteOut(void)
 }
 
 extern void RestoreFollowerAfterBattle(void);
+extern void RestoreFollowerAfterMenu(void);
 void CB2_ReturnToField(void)
 {
     if (IsUpdateLinkStateCBActive() == TRUE)
@@ -3267,12 +3290,15 @@ void CB2_ReturnToField(void)
         FieldClearVBlankHBlankCallbacks();
         SetMainCallback2(CB2_ReturnToFieldLocal);
     }
-	if (FlagGet(FLAG_FOLLOWER_POKEMON) && gFollowerState.inProgress)
+	if (IsFollowerPokemon())
 	{
 		UpdateFollowerMonSprite();
 		ChangeFollowerPalette();
 	}
-	RestoreFollowerAfterBattle();
+	if (gFieldCallback2 == ReturnFieldOpenedMenuWithFollowerPalette)
+		RestoreFollowerAfterMenu();
+	else
+		RestoreFollowerAfterBattle();
 }
 
 const struct Coords32 gDirectionToVectors[] = 

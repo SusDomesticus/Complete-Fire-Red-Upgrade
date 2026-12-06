@@ -81,7 +81,7 @@
 /*u8*/ //#define gSafariBallNumber 	(*((u8*) 0x02039994))	// see src/scripting.c
 /*u16*/ #define gSafariSteps	   (*((u16*) 0x02039996))
 
-/*u8*/  #define gAbilitiesPerBank ((u8*) 0x2039A30)
+/* canonical storage is gNewBS->textAbilities */
 		//#define gStringInfo ((struct BattleMsgData*) *((u32*) 0x2039A34))
 
 		#define sHofSelectedPaletteIndices (*((u32*) 0x0203AB34))
@@ -138,7 +138,8 @@
 #define gExpandedVars ((u16*) (0x0203B174 + 0x200))
 extern u16 gLastUsedBall; //0x203B774
 
-//FREE: 0x203B776
+#define gLastUsedRepel (*(u16*) 0x203B776)
+#define sBagItemAmounts ((u16*) 0x203B778)
 
 #define gPcSelectionTracker ((u8* 0x203B7AC)	// state tracker for pc selection
 #define gCreateSpriteTableSetter 0x203B7AD  // allow createsprite to load from a table as well
@@ -154,14 +155,9 @@ extern u16 gLastUsedBall; //0x203B774
 //#define gFollowerState ((struct Follower*) 0x203B818) //Approximately ~20 bytes, use 24 to be safe
 //extern bool8 gIgnoredDNSPalIndices[32][16] //0x203B830
 //extern struct Roamer gRoamers[10] //0x203BA30
-//extern struct ItemSlot gBagRegularItems[450] //0x203BB20
-//extern struct ItemSlot gBagKeyItems[75] //0x203C228
-//extern struct ItemSlot gBagPokeBalls[50] //0x203C354
-//extern struct ItemSlot gBagTMHM[128] //0x203C41C
-//extern struct ItemSlot gBagBerries[75] //0x203C61C
+//Bag (see src/item.c). Block 1: 0x203BB20 - 0x203C750 (780 slots): regular, key, balls, TM/HM, berries - don't go past 0x203C750!
+//Block 2: 0x2024638 - 0x2024D04 (RAM of the removed PC box 25): Mega Stones pocket, then Evolution Items pocket
 
-#define gLastUsedRepel (*(u16*) 0x203C748)
-//#define sBagItemAmounts ((u16*) 0x203C74A)
 #define gSelectedOrderFromParty ((u8*) 0x203C750)
 extern bool8 gDontFadeWhite; //0x203C756
 #define gWindowsLitUp (*((bool8*) 0x203C757))
@@ -203,6 +199,7 @@ extern u16 gLastDexNavSpecies; //0x203E086
 //extern u8 gPartyPresetTeamIndices[PARTY_SIZE]; //0x203E0C0
 extern u8 gScored3CritsInBattle; //0x203E0C6
 //FREE: 0x203E0C7
+//0x203E0CA - 0x203E0CD: last follower texts (follower_mon_messages.c)
 
 //DON'T GO PAST 0x203E0D4 for BTS!
 //extern struct CompressedPokemon gTempTeamBackup[6] //0x203E1A4

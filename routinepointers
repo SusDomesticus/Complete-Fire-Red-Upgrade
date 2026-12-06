@@ -8,6 +8,8 @@ ScrCmd_message 815FB50
 ScrCmd_fadescreenswapbuffers 815FB90
 ScrCmd_hidemappopup 815FC78
 ScrCmd_bufferitemnameplural 815FD04
+ScrCmd_checkattack 815FBA4
+ScrCmd_releaseall 815FB60
 CreateSpriteLoadTable 815fc5c
 WaitForAorBPress 806BA7C
 
@@ -19,6 +21,11 @@ sp07D_CheckTradedPokemon 0815FF54
 sp09E_NicknamePokemon 0815FFD8
 sp156_StartGhostBattle 081602B8
 sp18B_ShowFossilImage 0816038C
+#endif
+
+##Pokemon Center heal (special 0 = HealPlayerParty) also recharges the Tera Orb
+#ifdef FLAG_TERA_BATTLE
+sp000_HealPlayerPartyAndRechargeTeraOrb 0815FD60
 #endif
 
 sp007_PokemonEVContestStatsChecker 0815FD7C
@@ -186,6 +193,8 @@ sp11C_GiveRaidBattleRewards 081601D0
 
 sp12C_DoEnterPhraseScreen 08160210
 sp12D_CompareEnteredPhrase 08160214
+MysteryGift_Start 081601E8
+## Mystery Gift: special 0x122 (0x0815FD60 + 4*0x122)
 
 sp196_TryCopyTMNameToBuffer1 081603B8
 
@@ -276,19 +285,19 @@ CB2_ItemMenuFromField 801D800
 ##Part 2 of Follower Mon Hook
 CB2_ReturnToField 080567E8
 
-##CB2_ReturnToFieldWithOpenMenu 806F4E4
-##CB2_ReturnToFieldWithOpenMenu 806F53C
-##CB2_ReturnToFieldWithOpenMenu 806F5A0
-##CB2_ReturnToFieldWithOpenMenu 808841C
-##CB2_ReturnToFieldWithOpenMenu 809FCB4
-##CB2_ReturnToFieldWithOpenMenu 809FCDC
-##CB2_ReturnToFieldWithOpenMenu 809FD04
-##CB2_ReturnToFieldWithOpenMenu 809FD2C
-##CB2_ReturnToFieldWithOpenMenu 809FD54
-##CB2_ReturnToFieldWithOpenMenu 8102878
-##CB2_ReturnToFieldWithOpenMenu 8107EC8
-##CB2_ReturnToFieldWithOpenMenu 8124AD8
-##CB2_ReturnToFieldWithOpenMenu 8126ED8
+CB2_ReturnToFieldWithOpenMenuHook 806F4E4
+CB2_ReturnToFieldWithOpenMenuHook 806F53C
+CB2_ReturnToFieldWithOpenMenuHook 806F5A0
+CB2_ReturnToFieldWithOpenMenuHook 808841C
+CB2_ReturnToFieldWithOpenMenuHook 809FCB4
+CB2_ReturnToFieldWithOpenMenuHook 809FCDC
+CB2_ReturnToFieldWithOpenMenuHook 809FD04
+CB2_ReturnToFieldWithOpenMenuHook 809FD2C
+CB2_ReturnToFieldWithOpenMenuHook 809FD54
+CB2_ReturnToFieldWithOpenMenuHook 8102878
+CB2_ReturnToFieldWithOpenMenuHook 8107EC8
+CB2_ReturnToFieldWithOpenMenuHook 8124AD8
+CB2_ReturnToFieldWithOpenMenuHook 8126ED8
 ##CB2_EndTrainerBattle 804AD6D
 ##CB2_EndTrainerBattle 80804A8
 
@@ -296,4 +305,16 @@ CB2_ReturnToField 080567E8
 PlayerTryEvolution 8013D44
 #endif
 
-##Berry Tree Function
+#ifdef HQ_MUSIC
+##Ipatix's HQ Sound Mixer
+SoundMainRAM 81DD0B4
+#endif
+
+#ifdef NEW_BAG_UI_EXPANSION
+NewBag_DisplayItemMessageInBag 8108E7C
+NewBag_GoToBagMenu 8107DC0
+#endif
+
+#ifdef REMOVE_OAKS_INTRO
+RivalNameFix 0812EB54
+#endif

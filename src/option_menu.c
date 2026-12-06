@@ -137,6 +137,7 @@ static const u8 *const sOptionMenuItemsNames_SecondPage[MENUITEM_COUNT] =
 extern const u8 gText_TextSpeedSlow[];
 extern const u8 gText_TextSpeedMid[];
 extern const u8 gText_TextSpeedFast[];
+extern const u8 gText_TextSpeedInstant[];
 extern const u8 gText_BattleSceneOn[];
 extern const u8 gText_BattleSceneOff[];
 extern const u8 gText_BattleStyleShift[];
@@ -165,9 +166,15 @@ extern const u8 gText_Expert[];
 
 static const u8 *const sTextSpeedOptions[] =
 {
+    #ifndef INSTANT_TEXT
     gText_TextSpeedSlow, 
     gText_TextSpeedMid, 
     gText_TextSpeedFast
+    #else
+    gText_TextSpeedMid,
+    gText_TextSpeedFast,
+    gText_TextSpeedInstant
+    #endif 
 };
 static const u8 *const sBattleSceneOptions[] =
 {
@@ -257,6 +264,14 @@ void CB2_OptionsMenuFromStartMenu(void)
             sOptionMenuPtr->option[i] = 0;
     }
     SetMainCallback2(CB2_OptionMenu);
+}
+
+void CB2_OptionsMenuFromMainMenu(void)
+{
+    // Closing Options from the title screen must return to the title's main
+    // menu, not to the field/start menu.
+    gMain.savedCallback = CB2_InitMainMenu;
+    CB2_OptionsMenuFromStartMenu();
 }
 
 void Task_OptionMenu(u8 taskId)

@@ -2,6 +2,7 @@
 #include "../include/bg.h"
 #include "../include/event_object_movement.h"
 #include "../include/link.h"
+#include "../include/field_control_avatar.h"
 #include "../include/field_player_avatar.h"
 #include "../include/field_weather.h"
 #include "../include/item_menu.h"
@@ -15,6 +16,7 @@
 #include "../include/constants/region_map_sections.h"
 #include "../include/constants/songs.h"
 
+#include "../include/new/debug_main_menu.h"
 #include "../include/new/dexnav.h"
 #include "../include/new/item.h"
 #include "../include/new/overworld.h"
@@ -44,6 +46,14 @@ void InitKeys(void)
 
 #define gKeyRepeatContinueDelay 5
 #define gKeyRepeatStartDelay 40
+
+#ifdef DEBUG_OVERWORLD_MENU
+bool8 DebugMenuComboPressed(void)
+{
+	return (gMain.newKeysRaw & START_BUTTON)
+		&& (gMain.heldKeysRaw & R_BUTTON);
+}
+#endif
 
 extern const u8 EventScript_SecondBagItemCanBeRegisteredToL[];
 extern const u8 SystemScript_EnableAutoRun[];
@@ -129,6 +139,16 @@ void ReadKeys(void)
 	gMain.newKeysRaw = keyInput & ~gMain.heldKeysRaw;
 	gMain.newKeys = gMain.newKeysRaw;
 	gMain.newAndRepeatedKeys = gMain.newKeysRaw;
+
+	#ifdef DEBUG_OVERWORLD_MENU
+	// Prevent FireRed from consuming START before the overworld hook handles the
+	// combo. newKeysRaw remains intact and is queried directly from EWRAM.
+	if ((gMain.newKeysRaw & START_BUTTON) && (keyInput & R_BUTTON))
+	{
+		gMain.newKeys &= ~START_BUTTON;
+		gMain.newAndRepeatedKeys &= ~START_BUTTON;
+	}
+	#endif
 
 	if (keyInput != 0 && gMain.heldKeysRaw == keyInput)
 	{
@@ -330,10 +350,16 @@ bool8 StartRButtonFunc(void)
 			}
 			#endif
 			break;
+		#ifdef DEBUG_OVERWORLD_MENU
 		case OPTIONS_R_BUTTON_MODE_DEBUG:
 			ScriptContext2_Enable();
+			#ifdef DEBUG_EXPANSION_MENU
+			DebugMainMenu_Open();
+			#else
 			ScriptContext1_SetupScript(SystemScript_DebugMenu);
+			#endif
 			return TRUE;
+		#endif
 	}
 
 	return FALSE;

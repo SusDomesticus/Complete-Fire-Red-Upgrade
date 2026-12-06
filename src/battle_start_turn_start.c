@@ -123,7 +123,7 @@ static void SavePartyItems(void);
 static void TryPrepareTotemBoostInBattleSands(void);
 static void TrySetupRaidBossRepeatedAttack(u8 turnActionNumber);
 static u8 GetWhoStrikesFirstUseLastBracketCalc(u8 bank1, u8 bank2);
-static u32 BoostSpeedInWeather(u8 ability, u8 itemEffect, u32 speed, u8 bank);
+static u32 BoostSpeedInWeather(ability_t ability, u8 itemEffect, u32 speed, u8 bank);
 static u32 BoostSpeedByItemEffect(u8 itemEffect, u8 itemQuality, u16 species, u32 speed, bool8 isDynamaxed);
 static void TryClearLevelCapKeptOn(void);
 extern void RemoveFollowerBeforeBattle(void);
@@ -142,7 +142,13 @@ void HandleNewBattleRamClearBeforeBattle(void)
 		RemoveFollowerBeforeBattle();               // Land/normal battle
 	}
 	gNewBS = Calloc(sizeof(struct NewBattleStruct));
-	Memset(FIRST_NEW_BATTLE_RAM_LOC, 0, (u32) LAST_NEW_BATTLE_RAM_LOC - (u32) FIRST_NEW_BATTLE_RAM_LOC);
+	// Do not clear through 0x203E038: that address stores gNewBS itself.
+	// The u16 ability popup expansion has state on both sides of the pointer,
+	// therefore the two free RAM regions need to be wiped independently.
+	Memset(FIRST_NEW_BATTLE_RAM_LOC, 0,
+	       (u32) LAST_NEW_BATTLE_RAM_LOC_BEFORE_GNEWBS - (u32) FIRST_NEW_BATTLE_RAM_LOC);
+	Memset(FIRST_NEW_BATTLE_RAM_LOC_AFTER_GNEWBS, 0,
+	       (u32) LAST_NEW_BATTLE_RAM_LOC - (u32) FIRST_NEW_BATTLE_RAM_LOC_AFTER_GNEWBS);
 	Memset(gBattleBufferA, 0x0, sizeof(gBattleBufferA)); //Clear both battle buffers
 	Memset(gBattleBufferB, 0x0, sizeof(gBattleBufferB));
 	Memset(gBattleMons, 0x0, sizeof(gBattleMons)); //Clear battle data - can be filled from last double battle and interfere with battle engine
@@ -274,6 +280,12 @@ void BattleBeginFirstTurn(void)
 				break;
 			
 			case BTSTART_TRY_CHANGE_ABILITY:
+				// The vanilla battle data only has an 8-bit ability field. Rebuild
+				// the canonical ability state before any initial switch-in effects
+				// are ordered or processed.
+				for (i = 0; i < gBattlersCount; ++i)
+					ABILITY(i) = GetMonAbility(GetBankPartyData(i));
+
 			#ifdef EXPAND_TRAINERS
 				for (i = 0; i < gBattlersCount; ++i)
 				{
@@ -282,7 +294,7 @@ void BattleBeginFirstTurn(void)
 					for (tableSlot = 0; tableSlot < PARTY_SIZE; tableSlot++)
 					{
 						u16 targetSpecies = table[tableSlot].species;
-						u8 targetAbility = table[tableSlot].ability;
+						ability_t targetAbility = table[tableSlot].ability;
 
 						// Quit on encountering SPECIES_NONE
 						if (targetSpecies == SPECIES_NONE)
@@ -290,7 +302,7 @@ void BattleBeginFirstTurn(void)
 
 						// Set ability
 						if (targetSpecies == species)
-							gBattleMons[i].ability = targetAbility;
+							ABILITY(i) = targetAbility;
 					}
 				}
 			#endif
@@ -317,7 +329,7 @@ void BattleBeginFirstTurn(void)
 				break;
 
 			case BTSTART_ACTIVATE_OW_WEATHER:
-				if (!gBattleStruct->overworldWeatherDone && AbilityBattleEffects(ABILITYEFFECT_ON_SWITCHIN, 0, 0, 0xFF, 0))
+				if (!gBattleStruct->overworldWeatherDone && AbilityBattleEffects(ABILITYEFFECT_ON_SWITCHIN, 0, 0, ABILITYEFFECT_SWITCH_IN_WEATHER, 0))
 				{
 					gBattleStruct->overworldWeatherDone = TRUE;
 					return;
@@ -364,8 +376,8 @@ void BattleBeginFirstTurn(void)
 
 					if (AreAbilitiesSuppressed()) //Most likely Circus
 					{
-						gNewBS->SuppressedAbilities[*bank] = gBattleMons[*bank].ability;
-						gBattleMons[*bank].ability = 0;
+						gNewBS->SuppressedAbilities[*bank] = ABILITY(*bank);
+						ABILITY(*bank) = 0;
 					}
 
 					if (gBattleTypeFlags & BATTLE_TYPE_CAMOMONS) //The Pokemon takes on the types of its first two moves
@@ -588,6 +600,20 @@ void BattleBeginFirstTurn(void)
 				break;
 
 			case BTSTART_SWITCH_IN_ABILITIES:
+				// Initial battle setup may inherit the vanilla "ability done" bit.
+				// Clear it once for every initial battler so all switch-in abilities
+				// use the same clean state as the normal switching path. Neutralizing
+				// Gas is excluded because it is handled by the dedicated state above.
+				if (*bank == 0)
+				{
+					for (i = 0; i < gBattlersCount; ++i)
+					{
+						u8 battler = gBanksByTurnOrder[i];
+						if (ABILITY(battler) != ABILITY_NEUTRALIZINGGAS)
+							gStatuses3[battler] &= ~STATUS3_SWITCH_IN_ABILITY_DONE;
+					}
+				}
+
 				for (; *bank < gBattlersCount; ++*bank)
 				{
 					if (AbilityBattleEffects(ABILITYEFFECT_ON_SWITCHIN, gBanksByTurnOrder[*bank], 0, 0, 0))
@@ -702,6 +728,7 @@ void BattleBeginFirstTurn(void)
 							{
 								//These Abilities are commonly switched out of on the first turn
 								case ABILITY_INTIMIDATE:
+								case ABILITY_SUPERSWEETSYRUP:
 									gNewBS->ai.switchesInARow[i] = 2; //So the AI gets smart if the player immediately switches out
 									break;
 							}
@@ -1211,10 +1238,15 @@ void RunTurnActionsFunctions(void)
 				}
 			}
 			if (gNewBS->megaData.megaEvoInProgress)
+			{
 				++gNewBS->megaData.state;
+				return;
+			}
+			if (gCurrentActionFuncId != ACTION_USE_MOVE && gCurrentActionFuncId != ACTION_RUN_BATTLESCRIPT)
+				gNewBS->megaData.state = 0; //Same reset the Mega_End case does
 			else
 				gNewBS->megaData.state = Mega_End;
-			return;
+			break;
 
 		case Mega_CalcTurnOrder:
 			for (i = 0; i < gBattlersCount - 1; ++i)
@@ -1268,6 +1300,8 @@ void RunTurnActionsFunctions(void)
 	switch (gNewBS->teraData.state) 
 	{
 		case Tera_Check:
+			if (gNewBS == NULL)
+				return;
 			for (i = *teraBank; i < gBattlersCount; ++i, ++*teraBank)
 			{
 				u8 bank = gActiveBattler = gBanksByTurnOrder[i];
@@ -1292,7 +1326,12 @@ void RunTurnActionsFunctions(void)
 					const u8* script = DoTerastallize(bank);
 					if (script != NULL)
 					{
-						u8 partyId = gBattlerPartyIndexes[bank];
+					u8 partyId = gBattlerPartyIndexes[bank];
+					if (partyId >= PARTY_SIZE)
+					{
+						gNewBS->teraData.chosen[bank] = FALSE;
+						continue;
+					}
 
 						gNewBS->teraData.done[side][partyId] = TRUE;
 						gNewBS->teraData.chosen[bank] = 0;
@@ -1305,13 +1344,17 @@ void RunTurnActionsFunctions(void)
 				}
 			}
 			if (gNewBS->teraData.teraInProgress)
+			{
 				++gNewBS->teraData.state;
-			else
-			{	
-				gNewBS->teraData.state = Tera_End;
-				gNewBS->teraData.teraInProgress = FALSE;
+				return;
 			}
-			return;
+
+			//Nothing to Terastallize, so carry on with the action in this same frame (see the Mega Evolution check above).
+			//Returning here made the Tera_Check/Tera_End states alternate every frame, so the action
+			//(battle scripts, yes/no boxes, level-up screen) only ran every other frame and button presses were missed.
+			gNewBS->teraData.state = 0;
+			gNewBS->teraData.teraInProgress = FALSE;
+			break;
 
 		// Adjust turn order after Terastallization
 		case Tera_CalcTurnOrder:
@@ -1321,8 +1364,16 @@ void RunTurnActionsFunctions(void)
 				{
 					u8 bank1 = gBanksByTurnOrder[i];
 					u8 bank2 = gBanksByTurnOrder[j];
-					if (GetWhoStrikesFirst(bank1, bank2, FALSE))
-						SwapTurnOrder(i, j);
+					if (gActionsByTurnOrder[i] != ACTION_USE_ITEM
+					 && gActionsByTurnOrder[j] != ACTION_USE_ITEM
+					 && gActionsByTurnOrder[i] != ACTION_SWITCH
+					 && gActionsByTurnOrder[j] != ACTION_SWITCH
+					 && gActionsByTurnOrder[i] != ACTION_FINISHED
+					 && gActionsByTurnOrder[j] != ACTION_FINISHED)
+					{
+						if (GetWhoStrikesFirst(bank1, bank2, FALSE))
+							SwapTurnOrder(i, j);
+					}
 				}
 			}
 			*teraBank = 0;
@@ -1648,7 +1699,7 @@ void HandleAction_UseMove(void)
 	TryChangeMoveTargetToCounterPlayerProtectCheese();
 
 //Get Move Target
-	u8 atkAbility = ABILITY(gBankAttacker);
+	ability_t atkAbility = ABILITY(gBankAttacker);
 	u8 moveTarget = GetBaseMoveTarget(gCurrentMove, gBankAttacker);
 	side = SIDE(gBankAttacker) ^ BIT_SIDE;
 	bank_t selectedTarget = gBattleStruct->moveTarget[gBankAttacker];
@@ -2327,7 +2378,7 @@ bool8 QuickClawActivatesThisTurn(u8 bank)
 s32 BracketCalc(u8 bank, u8 action, u16 move)
 {
 	u8 itemEffect = ITEM_EFFECT(bank);
-	u8 ability = ABILITY(bank);
+	ability_t ability = ABILITY(bank);
 
 	gNewBS->quickClawCustapIndicator &= ~(gBitTable[bank]); //Reset the Quick Claw counter just in case
 	gNewBS->quickDrawIndicator &= ~(gBitTable[bank]); //Reset the Quick Claw counter just in case
@@ -2368,20 +2419,17 @@ s32 BracketCalc(u8 bank, u8 action, u16 move)
 			}
 		}
 
-		if (ability == ABILITY_STALL && !(SpeciesHasBeadsofRuin(LEECH_SPECIES(bank))
-										|| SpeciesHasSwordofRuin(LEECH_SPECIES(bank))
-										|| SpeciesHasTabletsofRuin(LEECH_SPECIES(bank))
-										|| SpeciesHasVesselofRuin(LEECH_SPECIES(bank))))
+		if (ability == ABILITY_STALL)
 			return -1;
 
-		if (SPLIT(gCurrentMove) == SPLIT_STATUS && SpeciesHasMyceliumMight(LEECH_SPECIES(bank)))
+		if (SPLIT(gCurrentMove) == SPLIT_STATUS && ability == ABILITY_MYCELIUMMIGHT)
 			return -2;
 	}
 
 	return 0;
 }
 
-static u32 BoostSpeedInWeather(u8 ability, u8 itemEffect, u32 speed, u8 bank)
+static u32 BoostSpeedInWeather(ability_t ability, u8 itemEffect, u32 speed, u8 bank)
 {
 	if (WEATHER_HAS_EFFECT) {
 		switch (ability) {
@@ -2401,19 +2449,13 @@ static u32 BoostSpeedInWeather(u8 ability, u8 itemEffect, u32 speed, u8 bank)
 				if (gBattleWeather & WEATHER_HAIL_ANY)
 					speed *= 2;
 				break;
-			case ABILITY_QUARKDRIVE:
-				if(bank != 255)
-				{
-					if (gTerrainType == ELECTRIC_TERRAIN
-					&& GetHighestStat(bank) == STAT_SPEED && !SpeciesHasProtosynthesis(SPECIES(bank)))
-						speed = (speed * 15) / 10;
-
-					if (IsSunWeatherActive(bank) && GetHighestStat(bank) == STAT_SPEED && SpeciesHasProtosynthesis(SPECIES(bank)))
-						speed = (speed * 15) / 10;
-				}
-			break;
 		}
 	}
+
+	if (bank != 255
+	&& IsParadoxBoostActive(bank)
+	&& GetParadoxBoostedStat(bank) == STAT_SPEED)
+		speed = (speed * 15) / 10;
 
 	return speed;
 }
@@ -2445,7 +2487,7 @@ u32 SpeedCalc(u8 bank)
 	if (!BATTLER_ALIVE(bank))
 		return 0;
 
-	u8 ability = ABILITY(bank);
+	ability_t ability = ABILITY(bank);
 	u8 itemEffect = ITEM_EFFECT(bank);
 	u8 itemQuality = ITEM_QUALITY(bank);
 
@@ -2526,7 +2568,7 @@ u32 SpeedCalcMon(u8 side, struct Pokemon* mon) //Used for the AI
 		return 0;
 
 	u32 speed;
-	u8 ability = GetMonAbilityAfterTrace(mon, FOE(side));
+	ability_t ability = GetMonAbilityAfterTrace(mon, FOE(side));
 	u8 itemEffect = (ability != ABILITY_KLUTZ) ? ItemId_GetHoldEffect(mon->item) : 0;
 	u8 itemQuality = ItemId_GetHoldEffectParam(mon->item);
 	u8 statVal = 6;
@@ -2543,7 +2585,7 @@ u32 SpeedCalcMon(u8 side, struct Pokemon* mon) //Used for the AI
 	if (gSideTimers[side].stickyWeb
 	&& IsMonAffectedByHazards(mon)
 	&& ability != ABILITY_CLEARBODY
-	&& ITEM_EFFECT(gActiveBattler) != ITEM_EFFECT_CLEAR_AMULET
+	&& itemEffect != ITEM_EFFECT_CLEAR_AMULET
 	&& CheckMonGrounding(mon))
 	{
 		if (ability == ABILITY_CONTRARY) //Gets a speed boost
@@ -2562,14 +2604,14 @@ u32 SpeedCalcMon(u8 side, struct Pokemon* mon) //Used for the AI
 	//Check for abilities that alter speed
 	speed = BoostSpeedInWeather(ability, itemEffect, speed, 255);
 
-	if(ability == ABILITY_QUARKDRIVE)
-	{
-		if (gTerrainType == ELECTRIC_TERRAIN && GetHighestStatMon(mon) == STAT_SPEED && !SpeciesHasProtosynthesis(mon->species))
-				speed = (speed * 15) / 10;
-
-		if (IsSunWeatherActive(bank) && GetHighestStatMon(mon) == STAT_SPEED && SpeciesHasProtosynthesis(mon->species))
-				speed = (speed * 15) / 10;
-	}
+	if (ability == ABILITY_QUARKDRIVE
+	&& gTerrainType == ELECTRIC_TERRAIN
+	&& GetHighestStatMon(mon) == STAT_SPEED)
+		speed = (speed * 15) / 10;
+	else if (ability == ABILITY_PROTOSYNTHESIS
+	&& IsSunWeatherActive(bank)
+	&& GetHighestStatMon(mon) == STAT_SPEED)
+		speed = (speed * 15) / 10;
 
 	switch (ability) {
 		case ABILITY_SLOWSTART:

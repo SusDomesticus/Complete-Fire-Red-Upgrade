@@ -81,7 +81,7 @@
 #define SPECIES_TABLES_TERMIN 0xFEFE
 #define MOVE_TABLES_TERMIN 0xFEFE
 #define ITEM_TABLES_TERMIN 0xFEFE
-#define ABILITY_TABLES_TERMIN 0xFF
+#define ABILITY_TABLES_TERMIN 0xFFFF
 #define MOVE_EFFECT_TABLES_TERMIN 0xFF
 
 extern u8 gStringVar1[];
@@ -699,7 +699,7 @@ struct TrainerNameRecord
 #define EVENT_OBJECTS_COUNT 16
 #define MAP_OBJECTS_COUNT  16
 #define EVENT_OBJECT_TEMPLATES_COUNT 64
-#define BERRY_TREES_COUNT  128
+#define BERRY_TREE_COUNT  128
 #define FLAGS_COUNT        288 // 300
 #define VARS_COUNT         256
 #define MAIL_COUNT         16
@@ -725,9 +725,9 @@ struct SaveBlock1 //0x202552C
 	/*0x0294*/ u16 coins;
 	/*0x0296*/ u16 oldRegisteredItem; // was SELECT button item
 	/*0x0298*/ struct ItemSlot pcItems[PC_ITEMS_COUNT];
-	/*0x0310*/ u8 dexSeenFlags[(1450 / 8) + 1]; // size = 182
-	/*0x03C6*/ u8 dexCaughtFlags[(1450 / 8) + 1]; // offset 0x03C6 = 0x0310 + 182
-	/*0x0478*/ u8 filler_478[0x40]; // updated filler (if needed to align to next offset)
+	/*0x0310*/ u8 dexSeenFlags[(1500 / 8) + 1];   // size = 188
+	/*0x03CC*/ u8 dexCaughtFlags[(1500 / 8) + 1]; // offset = 0x03CC
+	/*0x0488*/ u8 filler_488[0x34];              // preserves next offset 0x04BC
 	/*0x0458*/ struct BoxPokemon safeBackupParty[PARTY_SIZE]; // the party saved here is safe from tampering
 	/*0x0638*/ u16 trainerRematchStepCounter;
 	/*0x063A*/ bool8 ALIGNED(2) trainerRematches[100];
@@ -771,6 +771,16 @@ struct SaveBlock1 //0x202552C
 
 extern struct SaveBlock1* gSaveBlock1;
 
+struct BerryTreeHack
+{
+	u8 stage; // Stage (bits 5-7), watering count (bits 1-4), watered (bit 0)
+	u8 berryId;
+	u8 monthPlanted;
+	u8 dayPlanted;
+	u8 hourPlanted;
+	u8 yearPlanted; // RTC year minus 2000, plus 1; zero means legacy data
+};
+
 struct SaveBlock2 //0x2024588
 {
 	/*0x000*/ u8 playerName[PLAYER_NAME_LENGTH + 1];
@@ -806,7 +816,8 @@ struct SaveBlock2 //0x2024588
 	/*0xAF0*/ struct BerryCrush berryCrush;
 	/*0xB00*/ struct PokemonJumpResults pokeJump;
 	/*0xB10*/ struct BerryPickingResults berryPick;
-	/*0xB20*/ u8 filler_B20[0x400];
+	/*0xB20*/ struct BerryTreeHack berryTrees[BERRY_TREE_COUNT]; // 0x300 bytes
+	/*0xE20*/ u8 filler_E20[0x100];
 	/*0xF20*/ u32 encryptionKey;
 	/*0x???*/ //u16 optionsRButtonMode : 3;
 	/*0x???*/ //u16 optionsBattleMusic;

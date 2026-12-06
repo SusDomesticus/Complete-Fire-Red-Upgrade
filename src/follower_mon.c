@@ -4,18 +4,35 @@
 #include "../include/pokemon.h"
 #include "../include/new/follow_me.h"
 #include "../include/global.fieldmap.h"
+#include "../include/fieldmap.h"
 #include "../include/event_object_movement.h"
 #include "../include/script_menu.h"
 #include "../include/new_menu_helpers.h"
 #include "../include/script.h"
 #include "../include/follower_mon_pal.h"
 #include "../include/new/character_customization.h"
+#include "../include/field_weather.h"
+#include "../include/trainer_pokemon_sprites.h"
+#include "../include/window.h"
+#include "../include/field_effect.h"
+#include "../include/new/follower_emotes.h"
+#include "../include/new/follower_mon_extras.h"
 
 
 extern u8 SparkleTiles[];
 extern u16 SparklePal[];
 
 static void SpriteCB_Sparkle(struct Sprite *sprite);
+
+static u16 GetFollowerMonSpecies(struct Pokemon *mon)
+{
+    u16 species = GetMonData(mon, MON_DATA_SPECIES, NULL);
+
+    if (species == SPECIES_PYROAR && GetMonGender(mon) == MON_FEMALE)
+        species = SPECIES_PYROAR_FEMALE;
+
+    return FollowerMon_GetDisplaySpecies(mon, species); //Weather forms / copied wild mon (follower_mon_extras.c)
+}
 
 static const struct OamData sSparkleOamData =
 {
@@ -96,7 +113,7 @@ static void SpriteCB_Sparkle(struct Sprite *sprite)
 
 void CreateSparkleSprite(void)
 {
-    if (FlagGet(FLAG_FOLLOWER_POKEMON) && gFollowerState.inProgress)
+    if (IsFollowerPokemon())
     {
         struct Sprite *followerSprite = &gSprites[gEventObjects[gFollowerState.objId].spriteId];
         s16 posX = followerSprite->pos1.x - 16;
@@ -116,25 +133,17 @@ void CreateSparkleSprite(void)
 
 u16 GetFollowerMonSprite(void)
 {
-    u8 slotId = 7;
-    u16 species;
-
-    for (u8 i = 0; i < gPlayerPartyCount; ++i)
-    {
-        if (!GetMonData(&gPlayerParty[i], MON_DATA_IS_EGG, NULL)
-         && GetMonData(&gPlayerParty[i], MON_DATA_HP, NULL) > 0)
-        {
-            slotId = i;
-            break;
-        }
-    }
-
-    if (slotId == 7)
+    struct Pokemon *mon = GetFollowerPartyMon();
+    if (mon == NULL)
         return 0;
 
-    struct Pokemon* mon = &gPlayerParty[slotId];
-    species = GetMonData(mon, MON_DATA_SPECIES, NULL);
+    u16 species = GetFollowerMonSpecies(mon);
     return gFollowerMonSpriteIdTable[species] + 256;
+}
+
+bool8 HasLeadFollowerMon(void)
+{
+    return GetFollowerPartyMon() != NULL;
 }
 
 void CreateFollowerMonObject(void)
@@ -156,16 +165,38 @@ void CreateFollowerMonObject(void)
          case DIR_EAST:  posX -= 1; break;
      }
  
+     // Come back where it was before the battle/menu (if that tile is still next to the player and walkable)
+     if (FollowerSavedTileUsable())
+     {
+         s16 dx = (s16) FOLLOWER_SAVED_X - playerObj->currentCoords.x;
+         s16 dy = (s16) FOLLOWER_SAVED_Y - playerObj->currentCoords.y;
+
+         if (dx >= -2 && dx <= 2 && dy >= -2 && dy <= 2
+         && !MapGridIsImpassableAt(FOLLOWER_SAVED_X, FOLLOWER_SAVED_Y))
+         {
+             posX = FOLLOWER_SAVED_X - 7;
+             posY = FOLLOWER_SAVED_Y - 7;
+         }
+     }
+
+     // Never spawn the follower inside a wall/cliff: if the tile behind the player is
+     // impassable, spawn on the player's own tile instead (it walks out on the next step).
+     if (FOLLOWER_FIX_SPAWN_WALL && MapGridIsImpassableAt(posX + 7, posY + 7))
+     {
+         posX = playerObj->currentCoords.x - 7;
+         posY = playerObj->currentCoords.y - 7;
+     }
+
      // Check if follower already exists before creating a new one
      for (u8 i = 0; i < MAP_OBJECTS_COUNT; i++)
      {
-         if (gEventObjects[i].localId == 30 && gEventObjects[i].active)
+         if (gEventObjects[i].localId == DEFAULT_FOLLOWER_LOCAL_ID && gEventObjects[i].active)
              return;  // There is already a follower, so don't create another one
     }
 
     struct EventObjectTemplate followerObj =
     {
-        .localId = 30,
+        .localId = DEFAULT_FOLLOWER_LOCAL_ID,
         .graphicsIdLowerByte = sprite & 0xFF,
         .graphicsIdUpperByte = sprite >> 8,
         .x = posX,
@@ -227,38 +258,27 @@ void TurnFollowerMonToPlayer(void)
 
 void ShowFollowerMon(void)
 {
-    if (FlagGet(FLAG_FOLLOWER_POKEMON) && gFollowerState.inProgress)
+    if (IsFollowerPokemon())
         gEventObjects[gFollowerState.objId].invisible = FALSE;
 }
 extern void Task_ScriptShowMonPic(u8 taskId);
-#define gMonPaletteTable (*((struct CompressedSpritePalette**) 0x8000130))
-#define gMonShinyPaletteTable (*((struct CompressedSpritePalette**) 0x8000134))
-
-struct CompressedSpritePalette * GetSpritePalToUse(bool8 isShiny)
-{
-    if(isShiny)
-        return gMonShinyPaletteTable;
-    else
-        return gMonPaletteTable;
-}
-
 u8 CreateMonSprite_MysteryGift(u16 species, s16 x, s16 y)
 {
-    struct Pokemon* mon = &gPlayerParty[0];
-    u32 personality = 0xFFFFFFFF;
-    u32 otId = T1_READ_32(gSaveBlock2->playerTrainerId);
-    u16 isShiny = IsMonShiny(mon);
-    const struct CompressedSpritePalette * spritePal = GetSpritePalToUse(isShiny);
-    u16 spriteId = CreateMonPicSprite_HandleDeoxys(species, otId, personality, 1, x, y, 0, spritePal[species].tag);
-    LoadCompressedSpritePalette(&spritePal[species]);
-    if(spriteId != 0xFFFF)
-    {
-        gSprites[spriteId].oam.paletteNum = IndexOfSpritePaletteTag(spritePal[species].tag);
-    }
-    if (spriteId == 0xFFFF)
+    struct Pokemon* mon = GetFirstValidPartyMon();
+    if (mon == NULL || species == SPECIES_NONE || species >= NUM_SPECIES)
         return MAX_SPRITES;
-    else
-        return spriteId;
+
+    u32 personality = GetMonData(mon, MON_DATA_PERSONALITY, NULL);
+    u32 otId = GetMonData(mon, MON_DATA_OT_ID, NULL);
+    const struct CompressedSpritePalette *spritePal = GetMonSpritePalStructFromOtIdPersonality(species, otId, personality);
+    u16 spriteId = CreateMonPicSprite_HandleDeoxys(species, otId, personality, TRUE, x, y, 0, spritePal->tag);
+    if (spriteId >= MAX_SPRITES)
+        return MAX_SPRITES;
+
+    // The picture loader already loads the correct normal/shiny palette.
+    // Keep overworld weather from recoloring the portrait's allocated slot.
+    PreservePaletteInWeather(gSprites[spriteId].oam.paletteNum + 0x10);
+    return spriteId;
 }
 
 bool8 ScriptMenu_ShowMysteryPokemonPic(u16 species, u8 x, u8 y)
@@ -268,6 +288,9 @@ bool8 ScriptMenu_ShowMysteryPokemonPic(u16 species, u8 x, u8 y)
     if (FindTaskIdByFunc(Task_ScriptShowMonPic) != 0xFF)
         return FALSE;
     spriteId = CreateMonSprite_MysteryGift(species, 8 * x + 40, 8 * y + 40);
+    if (spriteId >= MAX_SPRITES)
+        return FALSE;
+
     taskId = CreateTask(Task_ScriptShowMonPic, 80);
     gTasks[taskId].data[0] = 0;
     gTasks[taskId].data[1] = species;
@@ -281,7 +304,7 @@ bool8 ScriptMenu_ShowMysteryPokemonPic(u16 species, u8 x, u8 y)
 
 bool8 ShowMysteryGiftMon()
 {
-    u16 species = VarGet(0x4004);
+    u16 species = Var8004;
     u8 x = 0x1A;
     u8 y = 0x2;
 
@@ -292,6 +315,31 @@ bool8 ShowMysteryGiftMon()
 #define tSpecies      data[1]
 #define tSpriteId     data[2]
 #define tWindowId     data[5]
+void ShowFollowerEmote(void)
+{
+#ifdef FOLLOWER_TALK_EMOTES
+    struct EventObject* follower;
+
+    if (Var8005 >= 0xFF || !IsFollowerPokemon())
+        return;
+
+    follower = &gEventObjects[gFollowerState.objId];
+    if (follower->invisible)
+        return;
+
+    if (Var8005 >= FOLLOWER_EMOTE_FIRST)
+    {
+        CreateFollowerEmote(Var8005 - FOLLOWER_EMOTE_FIRST);
+        return;
+    }
+
+    gFieldEffectArguments[0] = follower->localId;
+    gFieldEffectArguments[1] = follower->mapNum;
+    gFieldEffectArguments[2] = follower->mapGroup;
+    FieldEffectStart(Var8005);
+#endif
+}
+
 void Remove_PokemonPic(void)
 {
     u8 taskId = FindTaskIdByFunc(Task_ScriptShowMonPic);
@@ -305,27 +353,76 @@ void Remove_PokemonPic(void)
             struct Sprite *sprite = &gSprites[spriteId];
 
             FreeSpriteOamMatrix(sprite);
-            DestroySprite(sprite);
-            FreeSpriteTiles(sprite);
-            FreeSpritePalette(sprite);
+            // Also release the picture loader's buffers and internal slot.
+            FreeAndDestroyMonPicSprite(spriteId);
         }
         DestroyTask(taskId);
     }
 }
-struct Pokemon* GetFirstValidPartyMon(void)
-{
-    for (int i = 0; i < PARTY_SIZE; i++)
-    {
-        struct Pokemon* mon = &gPlayerParty[i];
 
-        if (GetMonData(mon, MON_DATA_SPECIES, NULL) != SPECIES_NONE
-            && !GetMonData(mon, MON_DATA_IS_EGG, NULL)
-            && GetMonData(mon, MON_DATA_HP, NULL) > 0)
-        {
+static const u16 sFollowerBlacklist[] =
+{
+    SPECIES_NONE,
+};
+
+static bool8 IsSpeciesFollowerBlacklisted(u16 species)
+{
+    for (u32 i = 0; sFollowerBlacklist[i] != SPECIES_NONE; i++)
+    {
+        if (sFollowerBlacklist[i] == species)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+struct Pokemon* GetFollowerPartyMon(void)
+{
+    //A Pokemon that is out to use a field move takes the follower's place (follower_mon_extras.c)
+    struct Pokemon *fieldMoveMon = FollowerMon_GetFieldMoveMon();
+    if (fieldMoveMon != NULL)
+    {
+        u16 fmSpecies = GetMonData(fieldMoveMon, MON_DATA_SPECIES, NULL);
+
+        if (fmSpecies != SPECIES_NONE
+         && !GetMonData(fieldMoveMon, MON_DATA_IS_EGG, NULL)
+         && !IsSpeciesFollowerBlacklisted(fmSpecies)
+         && FollowerMon_IsMonEligible(fieldMoveMon))
+            return fieldMoveMon;
+    }
+
+    for (u8 i = 0; i < PARTY_SIZE; ++i)
+    {
+        struct Pokemon *mon = &gPlayerParty[i];
+        u16 species = GetMonData(mon, MON_DATA_SPECIES, NULL);
+
+        if (species != SPECIES_NONE
+         && !GetMonData(mon, MON_DATA_IS_EGG, NULL)
+         && GetMonData(mon, MON_DATA_HP, NULL) > 0
+         && !IsSpeciesFollowerBlacklisted(species)
+         && FollowerMon_IsMonEligible(mon)) //Disable flag + allowed species / met level / met location
             return mon;
-        }
     }
     return NULL;
+}
+
+struct Pokemon* GetFirstValidPartyMon(void)
+{
+    for (u8 i = 0; i < PARTY_SIZE; ++i)
+    {
+        struct Pokemon *mon = &gPlayerParty[i];
+        if (GetMonData(mon, MON_DATA_SPECIES, NULL) != SPECIES_NONE
+         && !GetMonData(mon, MON_DATA_IS_EGG, NULL)
+         && GetMonData(mon, MON_DATA_HP, NULL) > 0)
+            return mon;
+    }
+
+    return NULL;
+}
+
+void SetFollowerMonSpeciesVar(void)
+{
+    struct Pokemon *mon = GetFollowerPartyMon();
+    Var8004 = mon == NULL ? SPECIES_NONE : GetMonData(mon, MON_DATA_SPECIES, NULL);
 }
 
 static u8 GetFollowerMapObjId(void)
@@ -1558,6 +1655,7 @@ static const u16 sSpeciesToPaletteTag[] =
     [SPECIES_BOMBIRDIER] = OBJ_EVENT_PAL_TAG_BOMBIRDIER_SHINY,
     [SPECIES_FINIZEN] = OBJ_EVENT_PAL_TAG_FINIZEN_SHINY,
     [SPECIES_PALAFIN] = OBJ_EVENT_PAL_TAG_PALAFIN_SHINY,
+    [SPECIES_PALAFIN_HERO] = OBJ_EVENT_PAL_TAG_PALAFIN_HERO_SHINY,
     [SPECIES_VAROOM] = OBJ_EVENT_PAL_TAG_VAROOM_SHINY,
     [SPECIES_REVAVROOM] = OBJ_EVENT_PAL_TAG_REVAVROOM_SHINY,
     [SPECIES_CYCLIZAR] = OBJ_EVENT_PAL_TAG_CYCLIZAR_SHINY,
@@ -1617,7 +1715,9 @@ static const u16 sSpeciesToPaletteTag[] =
     [SPECIES_WOOPER_P] = OBJ_EVENT_PAL_TAG_WOOPER_P_SHINY,
     [SPECIES_DIPPLIN] = OBJ_EVENT_PAL_TAG_DIPPLIN_SHINY,
     [SPECIES_POLTCHAGEIST] = OBJ_EVENT_PAL_TAG_POLTCHAGEIST_SHINY,
+    [SPECIES_POLTCHAGEIST_ARTISAN] = OBJ_EVENT_PAL_TAG_POLTCHAGEIST_SHINY,
     [SPECIES_SINISTCHA] = OBJ_EVENT_PAL_TAG_SINISTCHA_SHINY,
+    [SPECIES_SINISTCHA_MASTERPIECE] = OBJ_EVENT_PAL_TAG_SINISTCHA_SHINY,
     [SPECIES_OKIDOGI] = OBJ_EVENT_PAL_TAG_OKIDOGI_SHINY,
     [SPECIES_MUNKIDORI] = OBJ_EVENT_PAL_TAG_MUNKIDORI_SHINY,
     [SPECIES_FEZANDIPITI] = OBJ_EVENT_PAL_TAG_FEZANDIPITI_SHINY,
@@ -1625,6 +1725,10 @@ static const u16 sSpeciesToPaletteTag[] =
     [SPECIES_OGERPON_WELLSPRING_MASK] = OBJ_EVENT_PAL_TAG_OGERPON_1_SHINY,
     [SPECIES_OGERPON_HEARTHFLAME_MASK] = OBJ_EVENT_PAL_TAG_OGERPON_2_SHINY,
     [SPECIES_OGERPON_CORNERSTONE_MASK] = OBJ_EVENT_PAL_TAG_OGERPON_3_SHINY,
+    [SPECIES_OGERPON_GREEN] = OBJ_EVENT_PAL_TAG_OGERPON_SHINY,
+    [SPECIES_OGERPON_BLUE] = OBJ_EVENT_PAL_TAG_OGERPON_1_SHINY,
+    [SPECIES_OGERPON_RED] = OBJ_EVENT_PAL_TAG_OGERPON_2_SHINY,
+    [SPECIES_OGERPON_GREY] = OBJ_EVENT_PAL_TAG_OGERPON_3_SHINY,
     [SPECIES_ARCHALUDON] = OBJ_EVENT_PAL_TAG_ARCHALUDON_SHINY,
     [SPECIES_HYDRAPPLE] = OBJ_EVENT_PAL_TAG_HYDRAPPLE_SHINY,
     [SPECIES_GOUGING_FIRE] = OBJ_EVENT_PAL_TAG_GOUGING_FIRE_SHINY,
@@ -1633,6 +1737,7 @@ static const u16 sSpeciesToPaletteTag[] =
     [SPECIES_IRON_CROWN] = OBJ_EVENT_PAL_TAG_IRON_CROWN_SHINY,
     [SPECIES_TERAPAGOS] = OBJ_EVENT_PAL_TAG_TERAPAGOS_SHINY,
     [SPECIES_TERAPAGOS_TERASTAL] = OBJ_EVENT_PAL_TAG_TERAPAGOS_1_SHINY,
+    [SPECIES_TERAPAGOS_STELLAR] = OBJ_EVENT_PAL_TAG_TERAPAGOS_1_SHINY,
     [SPECIES_PECHARUNT] = OBJ_EVENT_PAL_TAG_PECHARUNT_SHINY,
     [SPECIES_URSALUNA_BLOODMOON] = OBJ_EVENT_PAL_TAG_URSALUNA_BM_SHINY,
     [SPECIES_MAUSHOLD_FOUR] = OBJ_EVENT_PAL_TAG_MAUSHOLD_F_SHINY,
@@ -1655,14 +1760,14 @@ void ChangeFollowerPalette(void)
     if (spriteId >= MAX_SPRITES)
         return;
 
-    struct Pokemon* mon = GetFirstValidPartyMon();
+    struct Pokemon* mon = GetFollowerPartyMon();
     if (mon == NULL)
         return;
 
     if (!IsMonShiny(mon))
         return;
 
-    u16 species = GetMonData(mon, MON_DATA_SPECIES, NULL);
+    u16 species = GetFollowerMonSpecies(mon);
     
     u16 paletteTag = (species < ARRAY_COUNT(sSpeciesToPaletteTag)) ? sSpeciesToPaletteTag[species] : 0x0000;
     if (paletteTag == 0x0000)
@@ -1693,3 +1798,59 @@ void ChangeFollowerPalette(void)
     LoadPalette(paletteEntry->data, 0x100 + (16 * gSprites[spriteId].oam.paletteNum), 0x20);
     ApplyGlobalFieldPaletteTint(gSprites[spriteId].oam.paletteNum);
 }
+
+#ifdef OW_WILD_ENCOUNTERS
+bool8 IsEventObjectPaletteShared(struct EventObject* eventObject)
+{
+    u8 i;
+    u8 pal;
+
+    if (eventObject->spriteId >= MAX_SPRITES)
+        return TRUE;
+
+    pal = gSprites[eventObject->spriteId].oam.paletteNum;
+    for (i = 0; i < MAP_OBJECTS_COUNT; ++i)
+    {
+        struct EventObject* other = &gEventObjects[i];
+        if (other != eventObject && other->active && other->spriteId < MAX_SPRITES
+        && gSprites[other->spriteId].oam.paletteNum == pal)
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
+void ApplyShinyPaletteToEventObject(struct EventObject* eventObject, u16 species)
+{
+    u16 paletteTag;
+    const struct SpritePalette* paletteEntry = NULL;
+    u8 spriteId = eventObject->spriteId;
+
+    if (spriteId >= MAX_SPRITES || species >= ARRAY_COUNT(sSpeciesToPaletteTag))
+        return;
+
+    paletteTag = sSpeciesToPaletteTag[species];
+    if (paletteTag == 0x0000)
+        return;
+
+    for (size_t tableIndex = 0; tableIndex < ARRAY_COUNT(sObjectEventSpritePalettesTables) && paletteEntry == NULL; tableIndex++)
+    {
+        const struct SpritePalette* paletteTable = sObjectEventSpritePalettesTables[tableIndex];
+
+        for (int i = 0; paletteTable[i].data != NULL; i++)
+        {
+            if (paletteTable[i].tag == paletteTag)
+            {
+                paletteEntry = &paletteTable[i];
+                break;
+            }
+        }
+    }
+
+    if (paletteEntry == NULL)
+        return;
+
+    LoadPalette(paletteEntry->data, 0x100 + (16 * gSprites[spriteId].oam.paletteNum), 0x20);
+    ApplyGlobalFieldPaletteTint(gSprites[spriteId].oam.paletteNum);
+}
+#endif

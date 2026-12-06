@@ -39,6 +39,7 @@ gClock = 0x3005EA0;
 sRTCFrameCount = 0x3005EA9;
 sPlayTimeCounterState = 0x3000E7C;
 gLastClockSecond = 0x300539C;
+strlen = 0x081E98F4 | 1;
 
 /* Party RAM */
 gMultiPartnerParty = 0x2022B58;
@@ -2179,8 +2180,6 @@ OptionMenu_SetVBlankCallback = 0x8088444 | 1;
 MenuHelpers_CallLinkSomething = 0x80BF72C | 1;
 FieldCB_DefaultWarpExit = 0x807DF64 | 1;
 gText_TextSpeedSlow = 0x8419e17;
-gText_TextSpeedMid = 0x8419e1c;
-gText_TextSpeedFast = 0x8419e20;
 gText_BattleSceneOn = 0x8419e25;
 gText_BattleSceneOff = 0x8419e28;
 gText_BattleStyleShift = 0x8419e2c;
@@ -2417,9 +2416,6 @@ BufferSelectedMonData = 0x08138b8c|1;
 sLevelNickTextColors = 0x8463fa4;
 
 /*MidBattle Evo*/
-gPlayerDoesNotWantToEvolveLeft = 0x0203C040;
-gPlayerDoesNotWantToEvolveRight = 0x0203C048;
-gBattleTerrainBackup = 0x02023ddc;
 sIntroScanlineParams16Bit = 0x824efe4;
 InitBattleBgsVideo = 0x800f34c | 1;
 gReservedSpritePaletteCount = 0x03003e58;
@@ -2456,7 +2452,6 @@ IsHMMove2 = 0x80441b8 | 1;
 RemoveBattleMonPPBonus = 0x80410a0 | 1;
 SetBattleMonMoveSlot = 0x803e9a4 | 1;
 BufferMoveToLearnIntoBattleTextBuff2 = 0x8026878 | 1;
-gSpeciesInfo = 0x8254784 | 1 ;
 GetAbilityBySpecies = 0x8040d38 | 1;
 GetPartyIdFromBattlePartyId = 0x8128030 | 1;
 DecompressPicFromTable = 0x800ec8c | 1;
@@ -2480,3 +2475,26 @@ gHeap = 0x2000000;
 CB2_InitMainMenu = 0x800c300 | 1;
 Task_TitleScreenMain = 0x8078c24 | 1;
 MonSpritesGfxManager_GetSpritePtr = 0x8044e00 | 1;
+GetBattlerForBattleScript = 0x8016e24 | 1;
+gStatuses4 = 0x2022b54;
+
+/* New Bag */
+IsWritingMailAllowed = 0x80BF6D8 | 1;
+CB2_ChooseMonToGiveItem = 0x8126EDC | 1;
+ItemId_GetImportance = 0x809A990 | 1;
+ItemIsMail = 0x80980F8 | 1;
+ItemId_GetBattleFunc = 0x809AA68 | 1;
+MenuHelpers_IsLinkActive = 0x80BF708 | 1;
+/* New Bag: u32-typed aliases (agbcc does not zero-extend u8 returns) */
+NBv_ItemIsMail = 0x80980F8 | 1;
+NBv_LinkActive = 0x80BF708 | 1;
+NBv_InUnionRoom = 0x811B0D0 | 1;
+NBv_Importance = 0x809A990 | 1;
+NBv_PartyCount = 0x8040C3C | 1;
+NBv_ItemType = 0x809A9FC | 1;
+NBv_Pocket = 0x809A9D8 | 1;
+SetBagItemQuantity = 0x8099DBC | 1;
+NBv_AddPCItem = 0x809A3C8 | 1;
+InitTMCase = 0x81317F8 | 1;
+InitBerryPouch = 0x813CD50 | 1;
+gWirelessCommType = 0x03003f3c;

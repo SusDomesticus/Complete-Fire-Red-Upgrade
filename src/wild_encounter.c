@@ -30,6 +30,7 @@
 #include "../include/new/roamer.h"
 #include "../include/new/util.h"
 #include "../include/new/wild_encounter.h"
+#include "../include/new/wild_encounter_ow.h"
 /*
 wild_encounter.c
 	handles functions related to wild encounter probability and associated features
@@ -81,7 +82,7 @@ static bool8 DoWildEncounterRateTest(u32 encounterRate, bool8 ignoreAbility);
 static bool8 DoWildEncounterRateDiceRoll(u16 encounterRate);
 static bool8 IsAbilityAllowingEncounter(u8 level);
 static bool8 TryGetRandomWildMonIndexByType(const struct WildPokemon* wildMon, u8 type, u8 numMon, u8* monIndex);
-static bool8 TryGetAbilityInfluencedWildMonIndex(const struct WildPokemon* wildMon, u8 type, u8 ability, u8* monIndex, u8 monsCount);
+static bool8 TryGetAbilityInfluencedWildMonIndex(const struct WildPokemon* wildMon, u8 type, ability_t ability, u8* monIndex, u8 monsCount);
 static void CreateScriptedWildMon(u16 species, u8 level, u16 item, u16* specialMoves, bool8 firstMon);
 static const struct WildPokemonInfo* LoadProperMonsPointer(const struct WildPokemonHeader* header, const u8 type);
 static void StartRoamerBattle(void);
@@ -180,7 +181,7 @@ static u8 ChooseWildMonLevel(const struct WildPokemon* wildPokemon)
 	//Check ability for max level mon
 	if (!GetMonData(&gPlayerParty[0], MON_DATA_IS_EGG, NULL))
 	{
-		u8 ability = GetMonAbility(&gPlayerParty[0]);
+		ability_t ability = GetMonAbility(&gPlayerParty[0]);
 
 		#ifndef ABILITY_VITALSPIRIT
 		if (IsVitalSpiritAbility(ability, GetMonData(&gPlayerParty[0], MON_DATA_SPECIES, NULL)))
@@ -821,7 +822,7 @@ bool8 DoesFishBite(void)
 
 		if (!GetMonData(&gPlayerParty[0], MON_DATA_IS_EGG, NULL))
 		{
-			u8 ability = GetMonAbility(&gPlayerParty[0]);
+			ability_t ability = GetMonAbility(&gPlayerParty[0]);
 			if (ability == ABILITY_SUCTIONCUPS || ability  == ABILITY_STICKYHOLD)
 				chance = 85; //85% chance with abilities
 		}
@@ -876,16 +877,13 @@ u8 GetAbilityEncounterRateModType(void)
 
     if (!GetMonData(&gPlayerParty[0], MON_DATA_IS_EGG, NULL))
     {
-        u8 ability = GetMonAbility(&gPlayerParty[0]);
+        ability_t ability = GetMonAbility(&gPlayerParty[0]);
 		#ifndef ABILITY_WHITESMOKE
 		if (IsWhiteSmokeAbility(ability, GetMonData(&gPlayerParty[0], MON_DATA_SPECIES, NULL)))
 			ability = ABILITY_STENCH;
 		#endif
 	
 		switch (ability) {
-			#ifdef ABILITY_WHITESMOKE
-			case ABILITY_WHITESMOKE:
-			#endif
 			case ABILITY_STENCH:
 			case ABILITY_QUICKFEET:
 			case ABILITY_INFILTRATOR:
@@ -911,6 +909,55 @@ u8 GetAbilityEncounterRateModType(void)
     return sWildEncounterData.abilityEffect;
 }
 
+#ifdef OW_WILD_ENCOUNTERS
+bool8 GetWildMonForOWE(u8 area, u16* speciesOut, u8* levelOut)
+{
+	const struct WildPokemonInfo* info;
+	u8 index;
+	u8 level;
+
+	if (area == WILD_AREA_WATER)
+	{
+		info = LoadProperMonsData(WATER_MONS_HEADER);
+		index = ChooseWildMonIndex_WaterRock();
+	}
+	else
+	{
+		info = LoadProperMonsData(LAND_MONS_HEADER);
+		index = ChooseWildMonIndex_Land();
+	}
+
+	if (info == NULL)
+		return FALSE;
+
+	level = ChooseWildMonLevel(&info->wildPokemon[index]);
+	if (!IsWildLevelAllowedByRepel(level) || !IsAbilityAllowingEncounter(level))
+		return FALSE;
+
+	*speciesOut = info->wildPokemon[index].species;
+	*levelOut = level;
+	return TRUE;
+}
+
+bool8 TrySetOWEDoubleBattle(s16 x, s16 y)
+{
+	#ifdef FLAG_DOUBLE_WILD_BATTLE
+	u32 raw = MapGridGetMetatileField(x, y, 0xFF);
+	u8 lowerByte = GetMetatileAttributeFromRawMetatileBehavior(raw, METATILE_ATTRIBUTE_ENCOUNTER_TYPE);
+
+	if (!FlagGet(FLAG_DOUBLE_WILD_BATTLE)
+	&&  ViableMonCount(gPlayerParty) >= 2
+	&&  (lowerByte & TILE_FLAG_WILD_DOUBLE)
+	&&  Random() % 100 < WILD_DOUBLE_RANDOM_CHANCE)
+	{
+		FlagSet(FLAG_DOUBLE_WILD_BATTLE);
+		return TRUE;
+	}
+	#endif
+	return FALSE;
+}
+#endif
+
 bool8 StandardWildEncounter(const u32 currMetaTileBehavior, const u16 previousMetaTileBehavior)
 {
 	const struct WildPokemonInfo* landMonsInfo, *waterMonsInfo;
@@ -924,6 +971,10 @@ bool8 StandardWildEncounter(const u32 currMetaTileBehavior, const u16 previousMe
 	#ifdef FLAG_NO_RANDOM_WILD_ENCOUNTERS
 	if (FlagGet(FLAG_NO_RANDOM_WILD_ENCOUNTERS))
 		return FALSE;
+	#endif
+
+	#if defined OW_WILD_ENCOUNTERS && !WE_VANILLA_RANDOM
+	return FALSE;
 	#endif
 
 	if (lowerByte & TILE_FLAG_ENCOUNTER_TILE)
@@ -1225,7 +1276,7 @@ bool8 StartRandomWildEncounter(bool8 waterMon)
 
 static bool8 IsAbilityAllowingEncounter(u8 level)
 {
-	u8 ability;
+	ability_t ability;
 
 	if (GetMonData(&gPlayerParty[0], MON_DATA_IS_EGG, NULL))
 		return TRUE;
@@ -1262,7 +1313,7 @@ static bool8 TryGetRandomWildMonIndexByType(const struct WildPokemon* wildMon, u
 	return TRUE;
 }
 
-static bool8 TryGetAbilityInfluencedWildMonIndex(const struct WildPokemon* wildMon, u8 type, u8 ability, u8* monIndex, u8 monsCount)
+static bool8 TryGetAbilityInfluencedWildMonIndex(const struct WildPokemon* wildMon, u8 type, ability_t ability, u8* monIndex, u8 monsCount)
 {
 	if (GetMonData(&gPlayerParty[0], MON_DATA_IS_EGG, NULL))
 		return FALSE;

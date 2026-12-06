@@ -6,6 +6,9 @@
  */
 
 /*===== Debugging Options =====*/
+#define DEBUG_OVERWORLD_MENU //Press R + START in the overworld to open the debug menu
+#define DEBUG_EXPANSION_MENU //Opens the windowed (pokeemerald-expansion style) debug menu instead of the script menu. Needs DEBUG_OVERWORLD_MENU. The old menu stays reachable from it.
+#define DEBUG_BATTLE_MENU //Press SELECT on the battle action menu to open the in-battle debug menu (edit stats, status, field, AI views...)
 //#define DEBUG_QUICK_BATTLES //Battles will end after choosing the first attack
 //#define DEBUG_MEGA //Mega Evolution can always be used
 //#define DEBUG_HMS //HMs can always be used from the party screen, Surf, Waterfall, and Rock Climb can always be used
@@ -13,6 +16,7 @@
 //#define DEBUG_DYNAMAX //Dynamax can be used in Dynamax battles without a Dynamax Band
 //#define DEBUG_AI_CHOICES //Removes the frame-based randomness of the AI's decisions
 //#define DEBUG_TERASTAL //Terastallization can be used in any battle without a Tera Orb
+//#define DEBUG_HOF //Hall of Fame debug behaviour
 
 /*===== General Vars =====*/
 #define VAR_TERRAIN 0x5000 //Set to a terrain type for a battle to begin with the given terrain
@@ -59,6 +63,7 @@
 #define FLAG_DISABLE_BAG 0x915 //The bag can't be used in-battle if this flag is set
 #define FLAG_MOVE_RELEARNER_IGNORE_LEVEL 0x916 //When set, the move relearner shows all level-up moves up to MAX_LEVEL
 #define FLAG_EGG_MOVE_RELEARNER 0x917 //When set, the move learner loads egg moves instead
+#define FLAG_PARTY_MOVE_RELEARNER 0x92B //When set, adds Move Relearner to the party Pokemon action menu
 #define FLAG_DYNAMAX_BATTLE 0x918 //When set, Pokemon can Dynamax in battle
 #define FLAG_RAID_BATTLE 0x919 //When set, wild Pokemon will appear Dynamaxed and be fought Raid Battle style.
 #define FLAG_RAID_BATTLE_NO_FORCE_END 0x91A //When set, if FLAG_RAID_BATTLE is set, then raid battles won't be force ended.
@@ -69,6 +74,7 @@
 #define FLAG_DAILY_EVENTS_START 0xE00 //To flag + 0xFF, resets every new day.
 
 /*===== Start Menu/Poketools Flags =====*/
+//#define BW_START_MENU_COMPATIBILITY //CAUTIION: Delegate menu return callbacks to an externally installed start menu, freeze the callback from vanilla start menu. Only turn on if you have BW_start_menu
 #define FLAG_SYS_BAG_HIDE 0x91B		//Toggle bag off
 #define FLAG_SYS_PLAYER_HIDE 0x91C	//Toggle [player] off
 #define FLAG_SYS_SAVE_HIDE 0x91D	//Toggle save off
@@ -160,6 +166,9 @@ enum //These vars need to be one after the other (hence the enum)
 #define MB_HEADBUTT_TREE 0xA6 //The tile behaviour byte for starting a wild encounter by headbutting a tree
 //#define MB_UNDERGROUND_MINING 0xA7 //the tile behaviour byte for underground mining (CAUTION: Needs you to define your maps in include/constants/maps.h)
 #define MB_LAVA 0xA8 //The Tile behaviour for Lava Surf. (Surfing on Lava using fire type mons)
+#define MB_PSYCHIC_BARRIER 0xAA //Tile behaviour byte for psychic barriers (pick a free byte)
+#define MB_CLIMBABLE_LADDER 0xAB //Tile behaviour byte for climbable ladders (pick a free byte)
+#define MB_HIDDEN_GROTTO_FOREST 0xAC //Tile behaviour byte for hidden grotto forest (pick a free byte)
 
 #define MAP_PLAYER_HOME ((4 << 8) | 0) //The map bank and map number of the player's home
 
@@ -230,7 +239,7 @@ enum //These vars need to be one after the other (hence the enum)
 //#define SET_HEALING_PLACE_HACK  //Uncomment this if you want custom map/bank whiteout respawn locations
 //#define FOSSIL_IMAGE_HACK   //Uncommenting includes JPANs fossil image hack (see EXISTING_FOSSIL_IMAGE_TABLE_ADDRESS)
 #define EVO_HOLD_ITEM_REMOVAL //Comment this out if you want leveling up/hold item evolution (eg. sneasel) to remove the item (like normal)
-#define EXPAND_MOVESETS //Comment this out if you're using the Dynamic Pokemon Expansion repo to expand the movesets
+//#define EXPAND_MOVESETS //Comment this out if you're using the Dynamic Pokemon Expansion repo to expand the movesets
 #define FATHER_PASSES_TMS //Uncomment this out if you want TMs the father knows to be passed through breeding
 //#define INHERIT_MASTER_CHERISH_BALL  //Uncomment this if you want Master and Cherish balls to be inherited by daycare offspring
 #define GIVEPOKEMON_CUSTOM_HACK //Alows custom Pokemon to be given by setting the second last byte of the givepokemon scripting command
@@ -243,7 +252,7 @@ enum //These vars need to be one after the other (hence the enum)
 #define AUTO_NAMING_SCREEN_SWAP  //Comment out if you don't want naming screens to auto-swap to lower-case after first upper-case letter
 #define NON_TRAINER_SPOTTING //Comment out if you don't want regular NPCs to be able to spot the player in the oveworld (vanilla only trainers can or the game will crash)
 #define BIKE_ON_ANY_NON_INSIDE_MAP //Uncomment if you still want to be able to bike on any non-inside map
-#define GEN_4_PLAYER_RUNNING_FIX //Uncomment to increase the lag between frames as the player OW runs, to simulate a more accurate Gen 4 running effect
+//#define GEN_4_PLAYER_RUNNING_FIX //Uncomment to increase the lag between frames as the player OW runs, to simulate a more accurate Gen 4 running effect
 #define SHRINK_PLAYER_THROUGH_DOOR //The player sprite will shrink slightly when going through a doorway
 #define EXPAND_MOVE_REMINDER_DESCRIPTION //Keep this defined to have 5 lines for the move description as opposed to 4 in the move reminder menu
 #define ITEM_PICTURE_ACQUIRE //If uncommented, item images will be shown when the player finds or obtains an item. Breaks FR Game Corner prize room
@@ -261,8 +270,6 @@ enum //These vars need to be one after the other (hence the enum)
 #define ONLY_CHECK_ITEM_FOR_HM_USAGE //Allows HMs to be used if the HM is the Bag, and as long as there is a Pokemon in the party that can learn the HM
 //#define FADE_NPCS_IN_FOG //Blends the NPC palettes in foggy weather to create the illusion that they're under the fog. Breaks FR Pokemon Tower healing zone
 #define FRIENDSHIP_HEART_ON_SUMMARY_SCREEN //Creates a heart sprite on the summary screen if the current Pokemon has max Friendship (position requires adjusting)
-//#define INSTANT_TEXT // Enable Instant Text. Some Hack Authors might want this disabled because of the effects instant text has on pacing
-#define AUTOSCROLL_TEXT_BY_HOLDING_R //Text will scroll automatically by holding R.
 #define DEXNAV_POKEMON_MOVE_IN_CAVES_WATER //DexNav phenomenon move around a couple times on water and in caves before the battle starts (like in ORAS)
 #define SYNCHRONIZE_GIFT_POKEMON //Gift Pokemon can have their natures manipulated with synchronize
 
@@ -326,7 +333,6 @@ enum //These vars need to be one after the other (hence the enum)
 //#define FOG_IN_BATTLE_3 //Uncommenting this line enables the Fog weather effect when the OW weather is set to WEATHER_FOG_3 (0xA)
 #define HIDE_HEALTHBOXES_DURING_ANIMS //Commenting this line prevents the health boxes from being hidden during move animations and some special animations.
 //#define DONT_HIDE_HEALTHBOXES_ATTACKER_STATUS_MOVES //Uncommenting this line doesn't hide the healthboxes when the attacker is using a status move that targets itself (Gen 4).
-#define FASTER_HEALTHBOX_CHANGE //The healthbar increases/decreases at a somewhat constant rate for all Pokemon
 #define ENCOUNTER_MUSIC_BY_CLASS //Plays music when a trainer spots the player based on the trainer class rather than the value set in the trainer data.
 #define OKAY_WITH_AI_SUICIDE //The AI is allowed to use self-destructing moves
 #define HEALTHBAR_TYPE_ICONS //Pokemon types will always be shown next to the healthbar
@@ -349,7 +355,30 @@ enum //These vars need to be one after the other (hence the enum)
 
 /*Expansion specials!*/
 #define SIDEWAY_STAIRS_IMPLEMENTED //Uncomment if you're using Sideway Stairs patch.
-#define FLAG_FOLLOWER_POKEMON 0x4BD //0x4BD is an unused flag.
+#define ENABLE_FOLLOWER_POKEMON // Comment out to disable the automatic overworld Pokemon follower.
+#define FOLLOWER_TALK_EMOTES //Shows an emote above the follower when you talk to it. Comment out to disable.
+
+/*Follower extras (ported from pokeemerald-expansion) - see src/follower_mon_extras.c*/
+#define FLAG_FOLLOWER_DISABLED 0xA0E //Set a FREE flag here. While it is set, no Pokemon follows the player. Leave commented to disable the feature.
+//#define VAR_FOLLOWER_ALLOWED_SPECIES 0x5160 //Set a FREE var here. If the var is non-zero only party mons of that species can follow.
+//#define VAR_FOLLOWER_ALLOWED_MET_LEVEL 0x5161 //Same idea, but matches the mon's "met level" (use 255 to match level 0 / hatched mons).
+//#define VAR_FOLLOWER_ALLOWED_MET_LOCATION 0x5162 //Same idea, but matches the mon's met location.
+#define FOLLOWER_BOBBING //The follower bobs up and down 1px while walking
+#define FOLLOWER_IDLE_BOBBING //...and gently while standing still. Needs FOLLOWER_BOBBING.
+#define FOLLOWER_WEATHER_FORMS //Cherrim/Castform change form with the overworld weather (needs a sprite for each form, see FOLLOWER_EXTRAS.md)
+#define FOLLOWER_COPY_WILD_MON //A follower that knows Transform / has Imposter or Illusion occasionally copies a wild Pokemon from the current map
+#define FOLLOWER_FIELD_MOVE_SWAP //Cut (trees), Rock Smash and Strength: the follower takes your tile facing the target and you step into its tile; they swap back before you regain control. Needs FOLLOWER_FIELD_MOVE_MON.
+//OPTIONAL debug readout for FOLLOWER_FIELD_MOVE_SWAP: give two FREE EWRAM bytes. (0x203E0CE-0x203E0D3 are now used by the follower's saved tile, see follow_me.h.)
+//Reason the swap refused (see follower_mon_extras.c) / stages it reached. Leave commented to compile the debug code out.
+//#define FOLLOWER_SWAP_DEBUG_REASON (*(vu8*) 0x0)
+//#define FOLLOWER_SWAP_DEBUG_STAGE (*(vu8*) 0x0)
+#define FOLLOWER_BALL_SPARKLE //Mix the sparkle into the Poke Ball effect: sparkle burst over the mon + a small ball at its feet. Comment out for the ball alone.
+#define FOLLOWER_FIELD_MOVE_MON //The Pokemon that uses Cut / Rock Smash / Strength pops out of its ball next to you, faces the target and hops. It goes back when the move is done. Needs FOLLOWER_POKEBALL_EFFECT for the ball.
+#define FOLLOWER_POKEBALL_EFFECT //The follower pops out of / returns to its own Poke Ball (instead of the sparkle). Comment out to keep the sparkle.
+
+/*Field move / HM improvements - see src/hm_check.c*/
+//#define HM_TYPE_FALLBACK //OPTIONAL extra, off by default. With ONLY_CHECK_ITEM_FOR_HM_USAGE: a mon that can't learn the HM may still use it if it has a matching type in gHMTypeAccess (src/hm_check.c)
+
 #define MAX_POKEVIAL_USES 3  // Maximum uses before recharge
 #define VAR_POKEVIAL_USES 0x5155 // Use a free variable ID to track uses
 //#define REMOVE_CRITICAL_HITS //Uncomment this to remove critical hits.
@@ -386,6 +415,101 @@ enum //These vars need to be one after the other (hence the enum)
 #define VAR_DEBUG_MENU_SET_CUSTOM_VAR 0x5158 // The var that stores the value used for set custom var option in debug menu.
 #define VAR_DEBUG_MENU_SET_CUSTOM_VAR_VALUE 0x5159 // The var that stores the value used for set custom var option in debug menu.
 //#define NEW_MINI_NAME_BOX //New box frame for Mini Name Box
+#define HQ_MUSIC
+#define OW_SHADOWS // if defined, overworld sprites will have shadows.
+#define OW_SHADOW_OPACITY 8 // Shadow opacity: 0 (invisible) to 16 (opaque).
+#define NEW_BAG_UI_EXPANSION //If defined, will use the new bag UI made by us. It also adds new pockets to bag increasing overall capacity. Highly recommended!
+
+/*===== Extra Features =====*/
+#define ACTUAL_PLA_MOVE_POWERS //Moves like Esper Wing/Splinter use their real Legends: Arceus power
+#define SWARM_CHANGE_HOURLY //Swarms change every hour if the swarm table has exactly 24 entries, otherwise every 2 hours. (The TV swarm script is only hooked up for Unbound)
+#define DEXNAV_DETECTOR_MODE //DexNav HUD starts after a script (detector style). Needs GetGen8SpeciesForDexNavDetectorMode in dexnav.c
+//#define TMS_DONT_RESTORE_PP //Teaching a TM over a move keeps the old PP instead of restoring it
+#define SEND_EGGS_TO_PC_IF_MAX_PARTY //Daycare eggs go straight to the PC if the party is full
+//#define NO_FIELD_MOVES //Hide field moves in the party menu
+#define INGAME_TRADE_MONS_ALWAYS_OBEY //In-game trade Pokemon never disobey (non-Unbound: detected by the "in-game trade" met location)
+#define BUTTON_PRESS_INCREASES_CATCH_ODDS //Mashing A (or B+Down) during the catch shakes raises catch odds
+//#define BOX_PRESET_TEAMS 14 //Box number used as a Battle Box (Hoopa/Shaymin don't revert there). Set your own box id
+
+/*===== Battle Flags - Cleared Automatically (engine clears them when the battle ends, set them before each battle) =====*/
+#define FLAG_TRICK_ROOM_BATTLE 0xA10 //Trick Room speed rule for the whole battle
+#define FLAG_TAILWIND_BATTLE 0xA11 //Flying-types always count as having Tailwind
+#define FLAG_RAINBOW_BATTLE 0xA12 //Dragon-types always count as having a Rainbow
+#define FLAG_WEIGHT_SPEED_BATTLE 0xA13 //Speed is decided by weight
+#define FLAG_PRIMORDIAL_SEA_BATTLE 0xA14 //Drizzle rain becomes Primordial Sea
+#define FLAG_DELTA_STREAM_BATTLE 0xA15 //Delta Stream active for the whole battle
+#define FLAG_VICIOUS_SANDSTORM_BATTLE 0xA16 //Sand Stream sandstorm becomes a Vicious (primal) sandstorm
+#define FLAG_MAGNET_RISE_BATTLE 0xA17 //Magnet Rise field effect for the whole battle
+#define FLAG_PIXIE_BATTLE 0xA18 //Pixie battle rule (Battle Circus "Pixies")
+#define FLAG_SHADOW_SHIELD_BATTLE 0xA19 //Shadow Shield battle rule
+#define FLAG_BAD_THOUGHTS_BATTLE 0xA1A //Bad Thoughts battle rule (Battle Circus)
+#define FLAG_CAMOMONS_BATTLE 0xA1B //Camomons: Pokemon take the types of their moves
+#define FLAG_RING_CHALLENGE_BATTLE 0xA1C //Ring Challenge battle type (uses the banned type vars)
+#define FLAG_AI_CONTROL_BATTLE 0xA1D //The AI controls your side too
+#define FLAG_BATTLE_YOURSELF 0xA1E //The opposing trainer is built from your own party
+#define FLAG_USE_HALF_PARTNER_TEAM 0xA1F //Multi battle: partner's team replaces only the second half of your party, you keep control
+#define FLAG_PRESET_RANDOM_TEAM 0xA20 //Random Battle Tower: don't regenerate your team
+#define FLAG_PRESET_FRONTIER_OPPONENT_TEAM 0xA21 //Frontier: don't generate the opponent's team (use your preset one)
+#define FLAG_ALWAYS_CATCHABLE 0xA22 //Wild Pokemon can always be caught
+#define FLAG_START_WITH_RAID_SHIELDS 0xA23 //Raid boss starts with its shields up
+#define FLAG_SCALE_WILD_BOSS_LEVEL 0xA24 //Scales your partner's level up against a scaled wild boss
+#define FLAG_SINGLE_TRAINER_MON_TOTEM_BOOST 0xA25 //Totem omniboost only applies to the first Pokemon
+#define FLAG_TEMP_DISABLE_RANDOMIZER 0xA26 //Temporarily turns the species randomizer off
+#define FLAG_HOOPA_SOS_BATTLE 0xA27 //Wild double battle where Hoopa calls allies (needs SPECIES_HOOPA_UNBOUND)
+#define FLAG_LEGENDARY_APPEARED_STRING 0xA28 //Wild intro text: a legendary Pokemon appeared
+#define FLAG_WORST_NIGHTMARE_STRING 0xA29 //Wild intro text: worst nightmare message
+#define FLAG_TWO_WILD_POKEMON_ATTACKED_STRING 0xA2A //Wild double intro text: two Pokemon attacked
+#define FLAG_DISPLAY_OPPOSING_FOR_WILD 0xA2B //Wild battle messages say "the opposing X"
+
+/*===== Battle Flags - Manual (stay set until you clearflag them in a script) =====*/
+#define FLAG_METRONOME_BATTLE 0xA2C //Every Pokemon only knows Metronome
+#define FLAG_SCALEMONS_GAME 0xA2D //Scalemons format (scaled base stats)
+#define FLAG_DONT_OFFER_NICKNAMES_BATTLE 0xA2E //Skip the nickname prompt after catching or hatching
+#define FLAG_BACKUP_ENEMY_TEAM 0xA2F //Backs up the foe's party at battle start so it can be restored
+#define FLAG_SEMI_SHIFT 0xA30 //Forces the Semi-Shift battle style
+#define FLAG_BENJAMIN_BUTTERFREE_BATTLE 0xA31 //Saves your party before the battle and restores it afterwards
+
+/*===== Item / system vars =====*/
+#define VAR_POWER_ITEM_LEVEL 0x515A //Upgrade level of Power items (shown as "Lv N" in the bag from level 2 up)
+#define VAR_MACHO_BRACE_LEVEL 0x515B //Upgrade level of the Macho Brace (shown from level 3 up; also used for EXP)
+#define VAR_LUCKY_EGG_LEVEL 0x515C //Upgrade level of the Lucky Egg (shown from level 2 up; also used for EXP)
+#define VAR_AMULET_COIN_LEVEL 0x515D //Upgrade level of Amulet Coin/Luck Incense (shown from level 3 up)
+#define VAR_ITEM_RESTRICTIONS 0x515E //Battle item rule (mainly trainer battles; needs VAR_GAME_DIFFICULTY): 0 none, 1 max 4 items, 2 no items, 3 no player items + AI-only item use
+#define VAR_QUICK_RUN_COMBO 0x515F //Set to 1 to enable a B + A quick-run combo in the battle action menu (also disables plain R-button run)
+#define VAR_CATCH_RATE_BONUS 0x5160 //Percent bonus to the ball multiplier (e.g. 10 makes a 5x ball 5.5x)
+#define VAR_TAKE_WILD_ITEM 0x5161 //Wild held item after catching: 0 prompt, 1 always take, 2 never take
+#define VAR_WILD_BGM_OVERRIDE 0x5162 //Song id to play in wild battles (0 = normal music)
+#define VAR_TRAINER_BGM_OVERRIDE 0x5163 //Song id to play in trainer battles (0 = normal music)
+#define VAR_BATTLE_TRANSITION_LOGO 0x5164 //Preset logo for the Vs. transition (0 = pick from the trainer class)
+#define VAR_RAID_NUMBER_OFFSET 0x5167 //Changes all raid spawns for the current hour (helps Wishing Piece)
+#define VAR_RING_CHALLENGE_BANNED_TYPE_1 0x5168 //Type banned in the Ring Challenge (slot 1)
+#define VAR_RING_CHALLENGE_BANNED_TYPE_2 0x5169 //Type banned in the Ring Challenge (slot 2)
+#define VAR_RING_CHALLENGE_BANNED_TYPE_3 0x516A //Type banned in the Ring Challenge (slot 3)
+#define VAR_LAST_SAVE 0x516B //Stores the date/time of the last save (uses 2 vars: 0x516B and 0x516C)
+
+/*===== CAUTION: these two change existing behaviour when defined - left commented on purpose =====*/
+//#define VAR_KEYSTONE 0x5166 //Mega keystone is read from this var instead of searching the bag. Mega Evolution stops working until a script sets it to the keystone item id!
+//#define VAR_DAYCARE_NUM_EGGS 0x5165 //Daycare counts waiting eggs (up to 100) in this var instead of using FLAG_PENDING_DAYCARE_EGG. Your daycare script must be changed to use it!
+
+/* New Battle Textbox */
+#define NEW_BATTLE_TEXTBOX //Dark UI for the battle message box, action menu (FIGHT/BAG/POKEMON/RUN), move menu and Yes/No box. Comment out to use the vanilla look.
+#define BW_SAVING_SCREEN //Makes the saving menu BW style and fullscreen.
+
+/* Speed Up options*/
+#define FASTER_HEALTHBOX_CHANGE //The healthbar increases/decreases at a somewhat constant rate for all Pokemon
+#define FASTER_EXP_BAR_CHANGE //When a Pokemon gains enough Exp to fill a whole Exp bar (e.g. a level up from the start of a level), the bar jumps to full instead of filling pixel by pixel
+#define ALWAYS_FAST_BATTLE_MESSAGES //Battle messages never wait once they've finished printing, as if FLAG_FAST_BATTLE_MESSAGES was always set (the player can still press A to skip too)
+#define INSTANT_TEXT // Enable Instant Text. Some Hack Authors might want this disabled because of the effects instant text has on pacing
+#define AUTOSCROLL_TEXT_BY_HOLDING_R //Text will scroll automatically by holding R.
+//#define REMOVE_OAKS_INTRO //Uncomment this to remove Oak's intro. This is useful if you want to do testing or so.
+
+/* Quest Menu (Unbound style) */
+
+#define SIDEQUEST_MENU //Comment this out to remove the Quest Menu. Open it with: callasm ShowQuestMenu+1 followed by waitstate
+
+#ifdef SIDEQUEST_MENU
+#define FLAG_QUEST_MENU_START 0xB00 //First of a block of free flags used to store quest progress (about 184 flags). Must be a multiple of 8 and inside 0x900-0x18FF
+#endif
 
 /* DexNav Options */
 //See "include/new/dexnav_config.h"
@@ -403,3 +527,27 @@ enum //These vars need to be one after the other (hence the enum)
 
 /* Trainer Data */
 #define EXPAND_TRAINERS // Makes trainers editable, well useless if OPEN_WORLD_TRAINERS is being used.
+
+//Overworld Wild Encounters (ported from pokeemerald-expansion, include/config/wild_encounter.h)
+//Wild Pokemon appear as visible objects on the map and start a battle when touched. Comment out OW_WILD_ENCOUNTERS to disable the whole feature.
+#define OW_WILD_ENCOUNTERS
+
+#ifdef OW_WILD_ENCOUNTERS
+#define WE_VANILLA_RANDOM TRUE                     //If TRUE, Pokemon can still randomly appear on tiles that can trigger wild encounters as in vanilla, alongside the overworld ones. Set to FALSE to only have overworld encounters.
+#define WE_OWE_FLAG_DISABLED 0                     //If set to a flag, OWE spawns are disabled while it is set. 0 = no flag.
+#define WE_FLAG_NO_ENCOUNTER 0                     //If set to a flag, all wild encounters (including OWEs) are disabled while it is set. 0 = no flag.
+#define WE_OWE_SPECIAL_ONLY FALSE                  //If TRUE, only roamers spawn as OWEs.
+#define WE_OWE_RESTRICT_METATILE TRUE              //If TRUE, OWEs can only walk on tiles that could trigger a wild encounter (grass for land mons, water for water mons).
+#define WE_OWE_RESTRICT_MAP TRUE                   //If TRUE, OWEs can't leave the map they spawned in.
+#define WE_OWE_UNRESTRICT_SIGHT FALSE              //If TRUE, an OWE that has noticed the player ignores the movement restrictions above.
+#define WE_OWE_SPAWN_REPLACEMENT FALSE             //If TRUE, when the spawn cap is reached the oldest OWE is replaced by a new one.
+#define WE_OWE_FLEE_DESPAWN TRUE                   //If TRUE, fleeing OWEs that are cornered despawn.
+#define WE_OWE_SHINY_SPARKLE FALSE                 //If TRUE, shiny OWEs play the shiny sound on spawn instead of their cry.
+#define WE_OWE_DESPAWN_SOUND FALSE                 //If TRUE, a sound plays when an OWE despawns on screen.
+#define WE_OWE_APPROACH_FOR_BATTLE TRUE            //If TRUE, an OWE walks up to the player before the battle starts when it was reached from a distance.
+#define WE_OWE_PREVENT_SHINY_DESPAWN FALSE         //If TRUE, shiny OWEs don't despawn when they walk off screen.
+#define WE_OWE_PREVENT_SPECIAL_MOVEMENT_DESPAWN TRUE //If TRUE, OWEs with the no-despawn flag also don't despawn from their flee / despawn-on-notice behaviour.
+#define WE_OWE_DESPAWN_ON_ENTER_TOWN TRUE          //If TRUE, generated OWEs despawn when the player walks into a town or city.
+#define WE_OWE_NO_REPEL_DEXNAV_COLLISION FALSE     //If TRUE, touching an OWE does not start a battle while a repel is active or the DexNav is searching.
+#define OWE_TEST_CYCLE_BEHAVIORS                   //TESTING ONLY (not in the expansion): generated OWEs cycle through all six behaviours by spawn slot. Remove this line to use gOWESpeciesBehaviorId.
+#endif

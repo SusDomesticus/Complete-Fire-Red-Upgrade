@@ -34,6 +34,14 @@ attackcanceler.c
 typedef bool8 (*IsIngameTradeMon_T) (struct Pokemon* mon);
 #define IsIngameTradeMon ((IsIngameTradeMon_T) (0x801D86C |1)) //From Battle Tower Scripts
 #endif
+#if (defined INGAME_TRADE_MONS_ALWAYS_OBEY && !defined UNBOUND)
+#include "../include/constants/region_map_sections.h"
+static bool8 IsIngameTradeMon(struct Pokemon* mon)
+{
+	//Vanilla in-game trades mark the Pokemon's met location as "in-game trade"
+	return GetMonData(mon, MON_DATA_MET_LOCATION, NULL) == METLOC_IN_GAME_TRADE;
+}
+#endif
 
 //This file's functions:
 static u8 AtkCanceller_UnableToUseMove(void);
@@ -73,8 +81,8 @@ void atk00_attackcanceler(void)
 				if (i != gBankAttacker
 				&& (gSpecialAbilityFlags[ABILITY(i)].gMoldBreakerIgnoredAbilities))
 				{
-					gNewBS->DisabledMoldBreakerAbilities[i] = gBattleMons[i].ability; //Temporarily disable all relevant abilities on the field
-					gBattleMons[i].ability = ABILITY_NONE;
+					gNewBS->DisabledMoldBreakerAbilities[i] = ABILITY(i); //Temporarily disable all relevant abilities on the field
+					ABILITY(i) = ABILITY_NONE;
 				}
 			}
 		}
@@ -211,6 +219,7 @@ static u8 AtkCanceller_UnableToUseMove(void)
 			gBattleMons[gBankAttacker].status2 &= ~(STATUS2_DESTINY_BOND);
 			gStatuses3[gBankAttacker] &= ~(STATUS3_GRUDGE);
 			gStatuses3[gBankAttacker] &= ~(STATUS3_GLAIVERUSH);
+			gNewBS->GlaiveRushTimers[gBankAttacker] = 0;
 			gBattleScripting.tripleKickPower = 0;
 			gNewBS->ai.zMoveHelper = 0;
 			gBattleStruct->atkCancellerTracker++;
@@ -951,7 +960,7 @@ static u8 AtkCanceller_UnableToUseMove(void)
 		case CANCELLER_MULTIHIT_MOVES:
 			if (gSpecialMoveFlags[gCurrentMove].gTwoToFiveStrikesMoves)
 			{
-				u8 ability = ABILITY(gBankAttacker);
+				ability_t ability = ABILITY(gBankAttacker);
 
 				if (gCurrentMove == MOVE_SURGINGSTRIKES)
 				{
@@ -963,7 +972,7 @@ static u8 AtkCanceller_UnableToUseMove(void)
 				}
 				else if (ITEM_EFFECT(gBankAttacker) == ITEM_EFFECT_LOADED_DICE &&  gCurrentMove != MOVE_TRIPLEKICK &&  gCurrentMove != MOVE_TRIPLEAXEL)
 				{
-					gMultiHitCounter = 5;
+					gMultiHitCounter = 4 + (Random() & 1);
 				}
 				#ifdef SPECIES_ASHGRENINJA
 				else if (ability == ABILITY_BATTLEBOND
@@ -1010,7 +1019,10 @@ static u8 AtkCanceller_UnableToUseMove(void)
 			}
 			else if (gSpecialMoveFlags[gCurrentMove].gTenStrikesMoves)
 			{
-				gMultiHitCounter = 10;
+				if (ITEM_EFFECT(gBankAttacker) == ITEM_EFFECT_LOADED_DICE)
+					gMultiHitCounter = 4 + (Random() % 7);
+				else
+					gMultiHitCounter = 10;
 				PREPARE_BYTE_NUMBER_BUFFER(gBattleScripting.multihitString, 1, 0)
 			}
 			else if (gBattleMoves[gCurrentMove].effect == EFFECT_TRIPLE_KICK)

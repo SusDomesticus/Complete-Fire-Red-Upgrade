@@ -347,7 +347,7 @@ u8 GetBankFightingStyle(u8 bank)
 
 u8 PredictBankFightingStyle(u8 bank)
 {
-	u8 ability = ABILITY(bank);
+	ability_t ability = ABILITY(bank);
 	u8 itemEffect = ITEM_EFFECT(bank);
 
 	if (IsDynamaxed(bank))
@@ -369,7 +369,7 @@ u8 PredictBankFightingStyle(u8 bank)
 	return PredictFightingStyle(gBattleMons[bank].moves, ability, itemEffect, bank);
 }
 
-u8 PredictFightingStyle(const u16* const moves, const u8 ability, const u8 itemEffect, const u8 bank)
+u8 PredictFightingStyle(const u16* const moves, const ability_t ability, const u8 itemEffect, const u8 bank)
 {
 	int i;
 	u8 class = FIGHT_CLASS_NONE;
@@ -875,7 +875,9 @@ u16 GetAmountToRecoverBy(u8 bankAtk, u8 bankDef, u16 move)
 			break;
 
 		case EFFECT_MORNING_SUN:
-			if (gBattleWeather == 0 || gBattleWeather & WEATHER_AIR_CURRENT_PRIMAL || !WEATHER_HAS_EFFECT)
+			if ((gBattleWeather == 0 && ABILITY(bankAtk) != ABILITY_MEGA_SOL)
+			|| gBattleWeather & WEATHER_AIR_CURRENT_PRIMAL
+			|| !WEATHER_HAS_EFFECT)
 			{
 				amountToRecover = MathMax(1, maxHp / 2);
 				break;
@@ -890,7 +892,7 @@ u16 GetAmountToRecoverBy(u8 bankAtk, u8 bankDef, u16 move)
 					break;
 
 				default:
-					if (gBattleWeather & WEATHER_SUN_ANY)
+					if ((gBattleWeather & WEATHER_SUN_ANY) || ABILITY(bankAtk) == ABILITY_MEGA_SOL)
 					{
 						if (AffectedBySun(bankAtk))
 							amountToRecover = maxHp;
@@ -954,7 +956,7 @@ u16 GetAmountToRecoverBy(u8 bankAtk, u8 bankDef, u16 move)
 			break;
 
 		case EFFECT_PROTECT: ;
-			u8 ability = ABILITY(bankAtk);
+			ability_t ability = ABILITY(bankAtk);
 			u8 itemEffect = ITEM_EFFECT(bankAtk);
 
 			//maxHp = baseMaxHP;
@@ -1062,7 +1064,7 @@ bool8 ShouldRecover(u8 bankAtk, u8 bankDef, u16 move)
 
 static bool8 BankHoldingUsefulItemToProtectFor(u8 bank)
 {
-	u8 ability = ABILITY(bank);
+	ability_t ability = ABILITY(bank);
 	u8 itemEffect = ITEM_EFFECT(bank);
 
 	if (itemEffect == ITEM_EFFECT_TOXIC_ORB
@@ -1087,7 +1089,7 @@ static bool8 BankHoldingUsefulItemToProtectFor(u8 bank)
 
 static bool8 BankHasAbilityUsefulToProtectFor(u8 bankAtk, u8 bankDef)
 {
-	u8 ability = ABILITY(bankAtk);
+	ability_t ability = ABILITY(bankAtk);
 
 	switch (ability) {
 		case ABILITY_MOODY:
@@ -1109,7 +1111,7 @@ enum ProtectQueries ShouldProtect(u8 bankAtk, u8 bankDef, u16 move)
 {
 	u16 predictedMove = IsValidMovePrediction(bankDef, bankAtk);
 	u8 predictedMoveEffect = gBattleMoves[predictedMove].effect;
-	u8 defAbility = ABILITY(bankDef);
+	ability_t defAbility = ABILITY(bankDef);
 	bool8 isAtkDynamaxed = IsDynamaxed(bankAtk);
 
 	if (WillFaintFromSecondaryDamage(bankAtk) && !IsMoxieAbility(defAbility))
@@ -1427,7 +1429,7 @@ bool8 ShouldSetUpScreens(u8 bankAtk, u8 bankDef, u16 move)
 	return FALSE;
 }
 
-bool8 ShouldUseFakeOut(u8 bankAtk, u8 bankDef, u8 defAbility)
+bool8 ShouldUseFakeOut(u8 bankAtk, u8 bankDef, ability_t defAbility)
 {
 	if (gDisableStructs[bankAtk].isFirstTurn
 	&& IsUsefulToFlinchTarget(bankDef)
@@ -1478,8 +1480,8 @@ bool8 ShouldPivot(u8 bankAtk, u8 bankDef, u16 move, u8 class)
 	u8 switchFlags = GetMostSuitableMonToSwitchIntoFlags();
 	gActiveBattler = backupBattler;
 
-	u8 atkAbility = ABILITY(bankAtk);
-	u8 defAbility = ABILITY(bankDef);
+	ability_t atkAbility = ABILITY(bankAtk);
+	ability_t defAbility = ABILITY(bankDef);
 
 	if (WillTakeSignificantDamageFromEntryHazards(bankAtk, 4)) //Don't switch out if you'll do a quarter or more damage to yourself on switch in
 		return DONT_PIVOT;
@@ -1688,7 +1690,6 @@ bool8 ShouldCourtChange(u8 bankAtk, u8 bankDef)
 		|| GOOD_IDEA(maxWildfireTimers, FALSE)
 		|| GOOD_IDEA(maxCannonadeTimers, FALSE)
 		|| GOOD_IDEA(maxVolcalithTimers, FALSE)
-		|| GOOD_IDEA(SaltcureTimers, FALSE)
 		|| GOOD_IDEA_VANILLA(reflectTimer, TRUE)
 		|| GOOD_IDEA_VANILLA(lightscreenTimer, TRUE)
 		|| GOOD_IDEA_VANILLA(safeguardTimer, TRUE)

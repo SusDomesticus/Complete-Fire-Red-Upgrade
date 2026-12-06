@@ -2,6 +2,7 @@
 #include "../include/event_object_movement.h"
 #include "../include/field_door.h"
 #include "../include/field_effect.h"
+#include "../include/field_control_avatar.h"
 #include "../include/field_fadetransition.h"
 #include "../include/field_player_avatar.h"
 #include "../include/field_screen_effect.h"
@@ -20,9 +21,15 @@
 #include "../include/new/character_customization.h"
 #include "../include/new/item.h"
 #include "../include/new/follow_me.h"
+#include "../include/new/follower_mon_extras.h"
 #include "../include/new/frontier.h"
 #include "../include/new/util.h"
 #include "../include/new/overworld.h"
+
+#ifdef OW_SHADOWS
+void SetEventObjectShadowVisibility(struct EventObject *eventObject, bool8 invisible);
+void EnsureEventObjectShadow(struct EventObject *eventObject);
+#endif
 
 /**
  * \file follow_me.c
@@ -52,14 +59,58 @@ static void Task_FollowerHandleEscalatorFinish(u8 taskId);
 static void CalculateFollowerEscalatorTrajectoryUp(struct Task *task);
 static void CalculateFollowerEscalatorTrajectoryDown(struct Task *task);
 static void SetFollowerSprite(u8 spriteIndex);
+static u8 sLastSyncedPlayerDir = 0xFF;
+static bool8 sPlayerWasMoving;
+static bool8 sFacingSyncSuppressed; //Set by the few scripted "face each other" moments, cleared when the player takes control again (d-pad)
+
+static bool8 IsObjectMidHeldMovement(struct EventObject* obj)
+{
+	return obj->heldMovementActive && !obj->heldMovementFinished;
+}
+
+static void SuppressFollowerFacingSync(struct EventObject* player)
+{
+	sFacingSyncSuppressed = TRUE;
+	sPlayerWasMoving = FALSE;
+	sLastSyncedPlayerDir = player->facingDirection;
+}
+static void HideFollowerInternal(bool8 playEffect);
 static void TurnNPCIntoFollower(u8 localId, u8 followerFlags);
+#ifdef ENABLE_FOLLOWER_POKEMON
+static void Task_HandleFollowerTriggerScript(u8 taskId);
+static void EnsureFollowerTriggerScriptTask(void);
+#endif
+static void TryCreateFollowerSparkle(void);
 void FixFollowerMonLocalIdAfterWarp(void);
 void RestoreFollowerAfterBattle(void);
+void RestoreFollowerAfterMenu(void);
 extern void ChangeFollowerPalette(void);
+extern const u8* __attribute__((long_call)) GetCoordEventScriptAtPosition(struct MapHeader *mapHeader, u16 x, u16 y, u8 z);
 
 extern u8 EventScript_FollowerMon[];
 
 #define MOVEMENT_INVALID 0xFE
+
+
+bool8 IsFollowerPokemon(void)
+{
+#ifdef ENABLE_FOLLOWER_POKEMON
+	return gFollowerState.inProgress && gFollowerState.script == EventScript_FollowerMon;
+#else
+	return FALSE;
+#endif
+}
+
+static bool8 FollowerHasRunningFrames(void)
+{
+	return !IsFollowerPokemon()
+		&& (gFollowerState.flags & FOLLOWER_FLAG_HAS_RUNNING_FRAMES);
+}
+
+static void TryCreateFollowerSparkle(void)
+{
+	FollowerMon_PlayEmergeEffect(); //Poke Ball emerge, or the sparkle if FOLLOWER_POKEBALL_EFFECT is off / no room
+}
 
 enum
 {
@@ -126,31 +177,52 @@ const u8* GetFollowerScriptPointer(void)
 
 void HideFollower(void)
 {
+	HideFollowerInternal(TRUE);
+}
+
+//playEffect = FALSE for menus / battles: the screen fades out, a ball hovering over nothing looked wrong
+static void HideFollowerInternal(bool8 playEffect)
+{
+	gFollowerState.locked = 0; //A hide cancels a pending "show after the fade"
 	if (!gFollowerState.inProgress)
 		return;
 
 	if ((gFollowerState.createSurfBlob == SURF_BLOB_STATE_ON || gFollowerState.createSurfBlob == SURF_BLOB_STATE_GET_OFF)
-		&& !FlagGet(FLAG_FOLLOWER_POKEMON))
+		&& !IsFollowerPokemon())
 	{
 		SetSurfBobState(gEventObjects[GetFollowerMapObjId()].fieldEffectSpriteId, 2);
 		DestroySprite(&gSprites[gEventObjects[GetFollowerMapObjId()].fieldEffectSpriteId]);
 		gEventObjects[GetFollowerMapObjId()].fieldEffectSpriteId = 0;
 		gFollowerState.createSurfBlob = SURF_BLOB_STATE_HIDDEN_ON;
 	}
-	else if (FlagGet(FLAG_FOLLOWER_POKEMON))
+	else if (IsFollowerPokemon())
 	{
 		gFollowerState.createSurfBlob = SURF_BLOB_STATE_NONE; // prevent mistaken respawn
 	}
 
-	CreateSparkleSprite();
+	if (playEffect)
+		FollowerMon_PlayReturnEffect();
 	gEventObjects[GetFollowerMapObjId()].invisible = TRUE;
+#ifdef OW_SHADOWS
+	SetEventObjectShadowVisibility(&gEventObjects[GetFollowerMapObjId()], TRUE);
+#endif
 }
 
 void ShowFollower(void)
 {
-	CreateSparkleSprite();
+	ShowFollower_Now();
+}
+
+void ShowFollower_Now(void)
+{
+	gFollowerState.locked = 0; //Any pending "show after the fade" request (follower_mon_extras.c) is done now
+	TryCreateFollowerSparkle();
 	ChangeFollowerPalette();
 	gEventObjects[gFollowerState.objId].invisible = FALSE;
+#ifdef OW_SHADOWS
+	SetEventObjectShadowVisibility(&gEventObjects[gFollowerState.objId], FALSE);
+	EnsureEventObjectShadow(&gEventObjects[gFollowerState.objId]);
+#endif
 }
 
 void IsFollowerStoppingRockClimb(void)
@@ -268,6 +340,9 @@ void FollowMe(struct EventObject* npc, u8 state, bool8 ignoreScriptActive)
 			gFollowerState.comeOutDoorStairs = FALSE;
 
 		follower->invisible = FALSE;
+#ifdef OW_SHADOWS
+		SetEventObjectShadowVisibility(follower, FALSE);
+#endif
 		MoveEventObjectToMapCoords(follower, player->currentCoords.x, player->currentCoords.y);
 		EventObjectTurn(follower, player->facingDirection); //The follower should be facing the same direction as the player when it comes out of hiding
 		FixFollowerMonLocalIdAfterWarp();
@@ -303,7 +378,7 @@ void FollowMe(struct EventObject* npc, u8 state, bool8 ignoreScriptActive)
 	{
 		gFollowerState.createSurfBlob = 0;
 	
-		if (!FlagGet(FLAG_FOLLOWER_POKEMON))
+		if (!IsFollowerPokemon())
 		{
 			gPlayerAvatar->preventStep = TRUE;
 			SetSurfDismount();
@@ -446,7 +521,7 @@ static u8 DetermineFollowerState(struct EventObject* follower, u8 state, u8 dire
 
 		case MOVEMENT_ACTION_PLAYER_RUN_DOWN ... MOVEMENT_ACTION_PLAYER_RUN_RIGHT:
 			//Running frames
-			if (gFollowerState.flags & FOLLOWER_FLAG_HAS_RUNNING_FRAMES)
+			if (FollowerHasRunningFrames())
 				RETURN_STATE(MOVEMENT_ACTION_PLAYER_RUN_DOWN, direction);
 
 			RETURN_STATE(MOVEMENT_ACTION_WALK_FAST_DOWN, direction);
@@ -454,7 +529,7 @@ static u8 DetermineFollowerState(struct EventObject* follower, u8 state, u8 dire
 
 		case MOVEMENT_ACTION_PLAYER_RUN_DOWN_SLOW ... MOVEMENT_ACTION_PLAYER_RUN_RIGHT_SLOW:
 			//Stairs (slow walking)
-			if (gFollowerState.flags & FOLLOWER_FLAG_HAS_RUNNING_FRAMES)
+			if (FollowerHasRunningFrames())
 			{
 				//Running sideways on stairs does not use the slow
 				//frames, so split this into two.
@@ -486,7 +561,7 @@ static u8 DetermineFollowerState(struct EventObject* follower, u8 state, u8 dire
 			||  ((newState - direction) >= 0x84 && (newState - direction) <= 0x87)) //Previously jumped
 			{
 				newState = MOVEMENT_INVALID;
-				if (gFollowerState.flags & FOLLOWER_FLAG_HAS_RUNNING_FRAMES)
+				if (FollowerHasRunningFrames())
 				{
 					RETURN_STATE(0x84, direction); //Jump right away
 				}
@@ -496,12 +571,12 @@ static u8 DetermineFollowerState(struct EventObject* follower, u8 state, u8 dire
 				}
 			}
 
-			if (gFollowerState.flags & FOLLOWER_FLAG_HAS_RUNNING_FRAMES)
+			if (FollowerHasRunningFrames())
 				gFollowerState.delayedState = 0x84;
 			else
 				gFollowerState.delayedState = MOVEMENT_ACTION_JUMP_2_DOWN;
 
-			if (gFollowerState.flags & FOLLOWER_FLAG_HAS_RUNNING_FRAMES)
+			if (FollowerHasRunningFrames())
 				RETURN_STATE(MOVEMENT_ACTION_PLAYER_RUN_DOWN, direction);
 
 			RETURN_STATE(MOVEMENT_ACTION_WALK_FAST_DOWN, direction);
@@ -573,7 +648,7 @@ static u8 DetermineFollowerState(struct EventObject* follower, u8 state, u8 dire
 			u8 simpleState;
 			u8 action;
 
-			if (gFollowerState.flags & FOLLOWER_FLAG_HAS_RUNNING_FRAMES)
+			if (FollowerHasRunningFrames())
 			{
 				delayState = state;
 				simpleState = MOVEMENT_ACTION_RUN_LEFT_DOWN_FACE_LEFT;
@@ -796,7 +871,7 @@ void FollowMe_FollowerToWater(void)
 {
 	if (!gFollowerState.inProgress)
 		return;
-    if (FlagGet(FLAG_FOLLOWER_POKEMON))
+    if (IsFollowerPokemon())
     {
         gFollowerState.createSurfBlob = SURF_BLOB_STATE_NONE; // Skip blob
         gPlayerAvatar->preventStep = FALSE; // Make sure player can still move
@@ -816,7 +891,7 @@ void FollowMe_BindToSurbBlobOnReloadScreen(void)
 
 	TryUpdateFollowerSpriteUnderwater();
 
-    if (FlagGet(FLAG_FOLLOWER_POKEMON))
+    if (IsFollowerPokemon())
     {
 	  return; 
 	}
@@ -985,6 +1060,21 @@ static void Task_DestroyEventObjSpriteMatrixOnAffineAnimCompletion(u8 taskId)
 	}
 }
 #endif
+static void FaceFollowerNorthWhenIdle(u8 followerObjId)
+{
+	if (!gFollowerState.inProgress || followerObjId >= MAP_OBJECTS_COUNT)
+		return;
+
+	struct EventObject* follower = &gEventObjects[followerObjId];
+	if (follower->invisible || !follower->active || IsObjectMidHeldMovement(follower))
+		return;
+
+	if (follower->heldMovementActive)
+		EventObjectClearHeldMovementIfFinished(follower);
+
+	if (follower->facingDirection != DIR_NORTH)
+		EventObjectTurn(follower, DIR_NORTH);
+}
 
 void PlayerGoThroughDoor(u8 taskId)
 {
@@ -1033,6 +1123,7 @@ void PlayerGoThroughDoor(u8 taskId)
 		}
 		break;
 	case 2:
+		FaceFollowerNorthWhenIdle(followerObjId);
 		if (walkrun_is_standing_still())
 		{
 			if (!gFollowerState.inProgress || gEventObjects[followerObjId].invisible) //Don't close door on follower
@@ -1043,6 +1134,7 @@ void PlayerGoThroughDoor(u8 taskId)
 		}
 		break;
 	case 3:
+		FaceFollowerNorthWhenIdle(followerObjId);
 		if (task->data[1] < 0 || gTasks[task->data[1]].isActive != TRUE)
 		{
 			task->data[0] = 4;
@@ -1142,11 +1234,11 @@ void Task_PlayerExitDoor(u8 taskId)
 			break;
 		case 5:
 			#ifdef FOLLOWING_POKEMON
-			if (gFollowerState.inProgress && FlagGet(FLAG_FOLLOWER_POKEMON))
+			if (IsFollowerPokemon())
  			{
 				if (gFollowerState.objId < MAP_OBJECTS_COUNT)
 				{
-					gEventObjects[gFollowerState.objId].localId = 30;
+					gEventObjects[gFollowerState.objId].localId = DEFAULT_FOLLOWER_LOCAL_ID;
 					UpdateFollowerMonSprite();
 				}
  			}
@@ -1198,6 +1290,9 @@ static void Task_FollowerOutOfDoor(u8 taskId)
 			if (task->data[1] < 0 || gTasks[task->data[1]].isActive != TRUE) //Door isn't still opening
 			{
 				follower->invisible = FALSE;
+				#ifdef OW_SHADOWS
+				SetEventObjectShadowVisibility(follower, FALSE);
+				#endif
 				EventObjectTurn(follower, DIR_SOUTH); //The follower should be facing down when it comes out the door
 				ChangeFollowerPalette();
 				EventObjectSetHeldMovement(follower, MOVEMENT_ACTION_WALK_NORMAL_DOWN);
@@ -1232,6 +1327,7 @@ static void Task_FollowerOutOfDoor(u8 taskId)
 		case 4:
 			FollowMe_HandleSprite();
 			gFollowerState.comeOutDoorStairs = FALSE;
+			SuppressFollowerFacingSync(player); //The player turned to look at the follower, the follower keeps facing down
 			gPlayerAvatar->preventStep = FALSE; //Player can move again
 			DestroyTask(taskId);
 		break;
@@ -1245,6 +1341,19 @@ void StairsMoveFollower(void)
 
 	if (!FuncIsActiveTask(Task_FollowerHandleIndoorStairs) && gFollowerState.comeOutDoorStairs != 2)
 		CreateTask(Task_FollowerHandleIndoorStairs, 1);
+}
+
+void FollowMe_HidePlayerShadowForStairs(void)
+{
+	#ifdef OW_SHADOWS
+	struct EventObject *player = &gEventObjects[gPlayerAvatar->eventObjectId];
+
+	if (player->hasShadow)
+	{
+		player->hasShadow = FALSE;
+		SetEventObjectShadowVisibility(player, TRUE);
+	}
+	#endif
 }
 
 static void Task_FollowerHandleIndoorStairs(u8 taskId)
@@ -1327,6 +1436,9 @@ static void Task_FollowerHandleEscalatorFinish(u8 taskId)
 			break;
 		case 2:
 			follower->invisible = FALSE;
+#ifdef OW_SHADOWS
+			SetEventObjectShadowVisibility(follower, FALSE);
+#endif
 			CalculateFollowerEscalatorTrajectoryDown(task);
 			task->data[0]++;
 			break;
@@ -1347,6 +1459,9 @@ static void Task_FollowerHandleEscalatorFinish(u8 taskId)
 			break;
 		case 4:
 			follower->invisible = FALSE;
+#ifdef OW_SHADOWS
+			SetEventObjectShadowVisibility(follower, FALSE);
+#endif
 			CalculateFollowerEscalatorTrajectoryUp(task);
 			task->data[0]++;
 			break;
@@ -1436,10 +1551,33 @@ static void SetFollowerSprite(u8 spriteIndex)
 	DestroySprite(&gSprites[oldSpriteId]);
 	RemoveEventObject(&gEventObjects[GetFollowerMapObjId()]);
 
-	struct EventObjectTemplate clone = *GetEventObjectTemplateByLocalIdAndMap(gFollowerState.map.id, gFollowerState.map.number, gFollowerState.map.group);
+	struct EventObjectTemplate clone;
+	if (IsFollowerPokemon())
+	{
+		clone = (struct EventObjectTemplate)
+		{
+			.localId = DEFAULT_FOLLOWER_LOCAL_ID,
+			.graphicsIdLowerByte = newGraphicsId & 0xFF,
+			.graphicsIdUpperByte = newGraphicsId >> 8,
+			.x = backupFollower.currentCoords.x - 7,
+			.y = backupFollower.currentCoords.y - 7,
+			.elevation = backupFollower.currentElevation,
+			.movementType = 0,
+			.script = EventScript_FollowerMon,
+		};
+	}
+	else
+	{
+		clone = *GetEventObjectTemplateByLocalIdAndMap(gFollowerState.map.id, gFollowerState.map.number, gFollowerState.map.group);
+	}
 	clone.graphicsIdLowerByte = newGraphicsId & 0xFF;
 	clone.graphicsIdUpperByte = newGraphicsId >> 8;
 	gFollowerState.objId = TrySpawnEventObjectTemplate(&clone, gSaveBlock1->location.mapNum, gSaveBlock1->location.mapGroup, clone.x, clone.y);
+	if (gFollowerState.objId == EVENT_OBJECTS_COUNT)
+	{
+		gFollowerState.inProgress = FALSE;
+		return;
+	}
 
 	follower = &gEventObjects[GetFollowerMapObjId()];
 	u8 newSpriteId = follower->spriteId;
@@ -1451,6 +1589,8 @@ static void SetFollowerSprite(u8 spriteIndex)
 
 void FollowMe_WarpSetEnd(void)
 {
+	FOLLOWER_SAVED_VALID = 0; //The saved tile belongs to the map the player just left
+
 	if (!gFollowerState.inProgress)
 		return;
 
@@ -1458,9 +1598,22 @@ void FollowMe_WarpSetEnd(void)
 	struct EventObject* follower = &gEventObjects[GetFollowerMapObjId()];
 
 	gFollowerState.warpEnd = 1;
+	sPlayerWasMoving = FALSE; //The follower is placed facing the player below, so there is nothing left to sync
+	sLastSyncedPlayerDir = player->facingDirection;
+	sFacingSyncSuppressed = FALSE;
 	PlayerLogCoordinates(player);
 
-	u8 toY = gFollowerState.comeOutDoorStairs == 1 ? player->currentCoords.y - 1 : player->currentCoords.y;
+	//Only step the follower "into the doorway" if that tile can actually be stood on.
+	//Otherwise (cave exits, ladders, warps next to cliffs...) it ends up inside a wall.
+	s16 toY = player->currentCoords.y;
+	#if FOLLOWER_FIX_DOOR_Y
+	if (gFollowerState.comeOutDoorStairs == 1
+	&& !MapGridIsImpassableAt(player->currentCoords.x, player->currentCoords.y - 1))
+		toY = player->currentCoords.y - 1;
+	#else
+	if (gFollowerState.comeOutDoorStairs == 1)
+		toY = player->currentCoords.y - 1; //Original CFRU: Task_FollowerOutOfDoor expects the follower in the doorway
+	#endif
 	MoveEventObjectToMapCoords(follower, player->currentCoords.x, toY);
 
 	follower->facingDirection = player->facingDirection;
@@ -1488,8 +1641,27 @@ void CreateFollowerAvatar(void)
 	if (!gFollowerState.inProgress)
 		return;
 
+	FollowerMon_EnsureEffectsTask();
+
 	player = &gEventObjects[gPlayerAvatar->eventObjectId];
-	clone = *GetEventObjectTemplateByLocalIdAndMap(gFollowerState.map.id, gFollowerState.map.number, gFollowerState.map.group);
+	if (IsFollowerPokemon())
+	{
+		clone = (struct EventObjectTemplate)
+		{
+			.localId = DEFAULT_FOLLOWER_LOCAL_ID,
+			.graphicsIdLowerByte = GetFollowerSprite() & 0xFF,
+			.graphicsIdUpperByte = GetFollowerSprite() >> 8,
+			.x = player->currentCoords.x - 7,
+			.y = player->currentCoords.y - 7,
+			.elevation = player->currentElevation,
+			.movementType = MOVEMENT_TYPE_FACE_DOWN,
+			.script = EventScript_FollowerMon,
+		};
+	}
+	else
+	{
+		clone = *GetEventObjectTemplateByLocalIdAndMap(gFollowerState.map.id, gFollowerState.map.number, gFollowerState.map.group);
+	}
 
 	clone.graphicsIdLowerByte = GetFollowerSprite() & 0xFF;
 	clone.graphicsIdUpperByte = GetFollowerSprite() >> 8;
@@ -1510,9 +1682,12 @@ void CreateFollowerAvatar(void)
 	}
 
 	// Create NPC and store ID
-	gFollowerState.objId = TrySpawnEventObjectTemplate(&clone, gFollowerState.map.number, gFollowerState.map.group, clone.x, clone.y);
+	gFollowerState.objId = TrySpawnEventObjectTemplate(&clone, gSaveBlock1->location.mapNum, gSaveBlock1->location.mapGroup, clone.x, clone.y);
 	if (gFollowerState.objId == EVENT_OBJECTS_COUNT)
+	{
 		gFollowerState.inProgress = FALSE; //Cancel the following because couldn't load sprite
+		return;
+	}
 
 	if (gMapHeader.mapType == MAP_TYPE_UNDERWATER)
 		gFollowerState.createSurfBlob = SURF_BLOB_STATE_NONE;
@@ -1534,6 +1709,14 @@ static void TurnNPCIntoFollower(u8 localId, u8 followerFlags)
 
 		if (gEventObjects[eventObjId].localId == localId)
 		{
+			// Always use the standard Pokémon follower capabilities.  In particular,
+			// do not inherit HAS_RUNNING_FRAMES from setup values such as 0xFD.
+			if (localId == DEFAULT_FOLLOWER_LOCAL_ID)
+				followerFlags = FOLLOWER_FLAG_CAN_BIKE
+							  | FOLLOWER_FLAG_CAN_LEAVE_ROUTE
+							  | FOLLOWER_FLAG_CAN_SURF
+							  | FOLLOWER_FLAG_CAN_WATERFALL; // 0x1E
+
 			follower = &gEventObjects[eventObjId];
 			follower->movementType = 0; //Doesn't get to move on its own anymore
 			gSprites[follower->spriteId].callback = (void*) 0x805FFB5; //MovementType_None
@@ -1548,7 +1731,7 @@ static void TurnNPCIntoFollower(u8 localId, u8 followerFlags)
 			gFollowerState.map.id = gEventObjects[eventObjId].localId;
 			gFollowerState.map.number = gSaveBlock1->location.mapNum;
 			gFollowerState.map.group = gSaveBlock1->location.mapGroup;
-			if (FlagGet(FLAG_FOLLOWER_POKEMON))
+			if (localId == DEFAULT_FOLLOWER_LOCAL_ID)
 			gFollowerState.script = EventScript_FollowerMon;
 			else
 			gFollowerState.script = script;
@@ -1569,10 +1752,10 @@ static void TurnNPCIntoFollower(u8 localId, u8 followerFlags)
 //			Var8001 - Follower flags.
 void sp0D1_SetUpFollowerSprite(void)
 {
-	if (FlagGet(FLAG_FOLLOWER_POKEMON))
+	if (IsFollowerPokemon())
 	{
 		CreateFollowerMonObject();
-		TurnNPCIntoFollower(30, Var8001);
+		TurnNPCIntoFollower(DEFAULT_FOLLOWER_LOCAL_ID, Var8001);
 		TurnFollowerMonToPlayer();
 		CreateSparkleSprite();
 	}
@@ -1628,6 +1811,7 @@ void sp0D3_FaceFollowerSprite(void)
 
 		EventObjectTurn(player, playerDirection);
 		EventObjectTurn(follower, followerDirection);
+		SuppressFollowerFacingSync(player); //They now face each other on purpose
 	}
 }
 
@@ -1676,10 +1860,24 @@ void UpdateFollowerMonSprite(void)
     DestroySprite(&gSprites[oldSpriteId]);
     RemoveEventObject(&gEventObjects[GetFollowerMapObjId()]);
 
-    struct EventObjectTemplate clone = *GetEventObjectTemplateByLocalIdAndMap(gFollowerState.map.id, gFollowerState.map.number, gFollowerState.map.group);
-    clone.graphicsIdLowerByte = newGraphicsId & 0xFF;
-    clone.graphicsIdUpperByte = newGraphicsId >> 8;
+    struct EventObjectTemplate clone =
+    {
+        .localId = DEFAULT_FOLLOWER_LOCAL_ID,
+        .graphicsIdLowerByte = newGraphicsId & 0xFF,
+        .graphicsIdUpperByte = newGraphicsId >> 8,
+        .x = backupFollower.currentCoords.x - 7,
+        .y = backupFollower.currentCoords.y - 7,
+        .elevation = backupFollower.currentElevation,
+        .movementType = 0,
+        .script = EventScript_FollowerMon,
+    };
     gFollowerState.objId = TrySpawnEventObjectTemplate(&clone, gSaveBlock1->location.mapNum, gSaveBlock1->location.mapGroup, clone.x, clone.y);
+
+    if (gFollowerState.objId == EVENT_OBJECTS_COUNT)
+    {
+        gFollowerState.inProgress = FALSE;
+        return;
+    }
 
     follower = &gEventObjects[GetFollowerMapObjId()];
     u8 newSpriteId = follower->spriteId;
@@ -1690,40 +1888,272 @@ void UpdateFollowerMonSprite(void)
 }
 void FixFollowerMonLocalIdAfterWarp(void)
 {
-	if (gFollowerState.inProgress && FlagGet(FLAG_FOLLOWER_POKEMON))
+	if (IsFollowerPokemon())
 	{
 	   if (gFollowerState.objId < MAP_OBJECTS_COUNT)
 	   {
-	   gEventObjects[gFollowerState.objId].localId = 30;
+	   gEventObjects[gFollowerState.objId].localId = DEFAULT_FOLLOWER_LOCAL_ID;
 	   }
 	}
 }
+//The saved tile may only be used on the map it was saved on. Without this check a tile saved before a battle/menu
+//that was never consumed (player on water, no follower sprite...) is applied to the NEXT map after a warp,
+//which puts the follower somewhere random in front of the player.
+bool8 FollowerSavedTileUsable(void)
+{
+    return FOLLOWER_FIX_SAVED_TILE && FOLLOWER_SAVED_VALID
+        && FOLLOWER_SAVED_MAP_GROUP == gSaveBlock1->location.mapGroup
+        && FOLLOWER_SAVED_MAP_NUM == gSaveBlock1->location.mapNum;
+}
+
+void FollowMe_SyncFacingWithPlayer(void)
+{
+	if (!gFollowerState.inProgress || !IsFollowerPokemon() || gFollowerState.objId >= MAP_OBJECTS_COUNT)
+		return;
+
+	struct EventObject* player = &gEventObjects[gPlayerAvatar->eventObjectId];
+	struct EventObject* follower = &gEventObjects[gFollowerState.objId];
+
+	if (!gPlayerAvatar->preventStep && (gMain.heldKeys & DPAD_ANY))
+		sFacingSyncSuppressed = FALSE; //The player is in control again
+
+	if (gPlayerAvatar->tileTransitionState != T_NOT_MOVING || IsObjectMidHeldMovement(player))
+	{
+		sPlayerWasMoving = TRUE;
+		return;
+	}
+
+	if (sFacingSyncSuppressed)
+		return;
+
+	u8 dir = player->facingDirection;
+	if (dir < DIR_SOUTH || dir > DIR_EAST)
+		return;
+
+	if (!sPlayerWasMoving && dir == sLastSyncedPlayerDir)
+		return;
+
+	if (!follower->active || follower->invisible || IsObjectMidHeldMovement(follower)
+	|| gPlayerAvatar->preventStep || gFollowerState.warpEnd || gFollowerState.comeOutDoorStairs
+	|| gFollowerState.createSurfBlob != SURF_BLOB_STATE_NONE)
+		return; //Try again next frame
+
+	if (follower->heldMovementActive)
+		EventObjectClearHeldMovementIfFinished(follower); //Its last step is done, free it up so the turn below can run
+
+	sPlayerWasMoving = FALSE;
+	sLastSyncedPlayerDir = dir;
+
+	//If the player is facing towards the follower, the follower turns to face the player.
+	//Otherwise it just copies the player's facing direction like before.
+	u8 followerDir = dir;
+	switch (dir) {
+		case DIR_SOUTH:
+			if (follower->currentCoords.x == player->currentCoords.x && follower->currentCoords.y > player->currentCoords.y)
+				followerDir = DIR_NORTH;
+			break;
+		case DIR_NORTH:
+			if (follower->currentCoords.x == player->currentCoords.x && follower->currentCoords.y < player->currentCoords.y)
+				followerDir = DIR_SOUTH;
+			break;
+		case DIR_WEST:
+			if (follower->currentCoords.y == player->currentCoords.y && follower->currentCoords.x < player->currentCoords.x)
+				followerDir = DIR_EAST;
+			break;
+		case DIR_EAST:
+			if (follower->currentCoords.y == player->currentCoords.y && follower->currentCoords.x > player->currentCoords.x)
+				followerDir = DIR_WEST;
+			break;
+	}
+
+	if (follower->facingDirection != followerDir)
+		EventObjectTurn(follower, followerDir);
+}
+
 void RemoveFollowerBeforeBattle(void)
 {
+    FOLLOWER_SAVED_VALID = 0;
+
     if (gFollowerState.inProgress)
     {
-        HideFollower(); // handles sparkle/surf blob
+        if (IsFollowerPokemon() && gFollowerState.objId < MAP_OBJECTS_COUNT)
+        {
+            //Remember where it stood so it can come back to the same tile after the battle/menu
+            struct EventObject* follower = &gEventObjects[gFollowerState.objId];
+            FOLLOWER_SAVED_X = follower->currentCoords.x;
+            FOLLOWER_SAVED_Y = follower->currentCoords.y;
+            FOLLOWER_SAVED_DIR = follower->facingDirection;
+            FOLLOWER_SAVED_MAP_GROUP = gSaveBlock1->location.mapGroup;
+            FOLLOWER_SAVED_MAP_NUM = gSaveBlock1->location.mapNum;
+            FOLLOWER_SAVED_VALID = 1;
+        }
+
+        HideFollowerInternal(FALSE); // handles sparkle/surf blob. No ball effect: the screen is fading out
         gEventObjects[gFollowerState.objId].active = FALSE;
         gFollowerState.inProgress = FALSE;
     }
 }
 
+//Hide the follower (with its Poke Ball effect) and take it out of the world until UpdateAutomaticFollowerMon brings it back.
+//Used when the player leaves the map with Fly / Dig / Teleport and while a Pokemon Center nurse heals the party.
+void FollowMe_RemoveFollowerWithEffect(void)
+{
+	if (gFollowerState.inProgress && IsFollowerPokemon() && gFollowerState.objId < MAP_OBJECTS_COUNT)
+	{
+		FOLLOWER_SAVED_VALID = 0; //No saved tile: it comes back behind the player (after healing / on the new map)
+		HideFollower(); //Plays the ball effect at the follower's position first
+		RemoveEventObject(&gEventObjects[gFollowerState.objId]); //Destroys the sprite too. Only clearing `active` (fine before a map reload) left the
+		                                                         //old sprite on screen as a "garbage follower" after the nurse scene.
+		gFollowerState.inProgress = FALSE;
+	}
+}
+
 void RestoreFollowerAfterBattle(void)
 {
-	if (FlagGet(FLAG_FOLLOWER_POKEMON))
+	FollowerMon_EnsureEffectsTask(); //Must exist when a Fly / Dig / Teleport effect starts right after the menu closes
+	UpdateAutomaticFollowerMon();
+	if (!IsFollowerPokemon())
+		FOLLOWER_SAVED_VALID = 0; //Nothing to restore, don't leave the tile around for a later spawn
+	if (IsFollowerPokemon())
 	{
 		if (MetatileBehavior_IsSurfableWaterOrUnderwater(MapGridGetMetatileBehaviorAt(
             gEventObjects[gPlayerAvatar->eventObjectId].currentCoords.x,
             gEventObjects[gPlayerAvatar->eventObjectId].currentCoords.y)))
         {
             // Player still on water, keep FLAG_FOLLOWER_WAS_SURFING set
+            FOLLOWER_SAVED_VALID = 0;
             return;
         }
 		FlagClear(FLAG_FOLLOWER_WAS_SURFING);
 		CreateFollowerMonObject();
-		ShowFollower();
-		gEventObjects[gFollowerState.objId].localId = 30;
+		FollowerMon_ShowAfterFade(); //Stays hidden until the screen has faded in, then pops out (no fade running: shows at once)
+		gEventObjects[gFollowerState.objId].localId = DEFAULT_FOLLOWER_LOCAL_ID;
 		gFollowerState.inProgress = TRUE;
 		gEventObjects[gFollowerState.objId].active = TRUE;
+		if (FollowerSavedTileUsable())
+		{
+			EventObjectTurn(&gEventObjects[gFollowerState.objId], FOLLOWER_SAVED_DIR); //Face the way it was facing
+		}
+		FOLLOWER_SAVED_VALID = 0;
+		// The follower is recreated with its normal palette when returning from
+		// menus. Apply the party lead's palette now that the sprite is active,
+		// rather than waiting until the Start Menu is closed.
+		ChangeFollowerPalette();
 	}
 }
+
+void RestoreFollowerAfterMenu(void)
+{
+	RestoreFollowerAfterBattle(); //The follower pops out of its ball once the screen has faded in
+}
+
+void UpdateAutomaticFollowerMon(void)
+{
+#ifdef ENABLE_FOLLOWER_POKEMON
+	u16 followerMonGfx = GetFollowerMonSprite();
+
+	// Never replace a scripted NPC follower.
+	if (gFollowerState.inProgress && !IsFollowerPokemon())
+		return;
+
+	if (followerMonGfx == 0)
+	{
+		if (IsFollowerPokemon())
+		{
+			RemoveEventObject(&gEventObjects[gFollowerState.objId]);
+			gFollowerState.inProgress = FALSE;
+		}
+		return;
+	}
+
+	EnsureFollowerTriggerScriptTask();
+	FollowerMon_EnsureEffectsTask();
+	if (MetatileBehavior_IsSurfableWaterOrUnderwater(MapGridGetMetatileBehaviorAt(
+		gEventObjects[gPlayerAvatar->eventObjectId].currentCoords.x,
+		gEventObjects[gPlayerAvatar->eventObjectId].currentCoords.y)))
+	{
+		FlagSet(FLAG_FOLLOWER_WAS_SURFING);
+		return;
+	}
+	FlagClear(FLAG_FOLLOWER_WAS_SURFING);
+
+	if (!gFollowerState.inProgress)
+	{
+		CreateFollowerMonObject();
+		TurnNPCIntoFollower(DEFAULT_FOLLOWER_LOCAL_ID, 0xFD);
+		if (gFollowerState.inProgress)
+		{
+			TurnFollowerMonToPlayer();
+			TryCreateFollowerSparkle();
+#ifdef OW_SHADOWS
+			EnsureEventObjectShadow(&gEventObjects[gFollowerState.objId]);
+#endif
+		}
+	}
+	else if (gFollowerState.gfxId != followerMonGfx)
+	{
+		UpdateFollowerMonSprite();
+		ChangeFollowerPalette();
+	}
+#ifdef OW_SHADOWS
+	else if (IsFollowerPokemon() && gFollowerState.objId < MAP_OBJECTS_COUNT
+	&& !gEventObjects[gFollowerState.objId].invisible)
+		EnsureEventObjectShadow(&gEventObjects[gFollowerState.objId]);
+#endif
+#endif
+}
+
+#ifdef ENABLE_FOLLOWER_POKEMON
+static void EnsureFollowerTriggerScriptTask(void)
+{
+	if (FindTaskIdByFunc(Task_HandleFollowerTriggerScript) == 0xFF)
+		CreateTask(Task_HandleFollowerTriggerScript, 0xFF);
+}
+
+static void Task_HandleFollowerTriggerScript(u8 taskId)
+{
+	struct Task *task = &gTasks[taskId];
+	struct MapPosition position;
+
+	if (!IsFollowerPokemon()
+	 || gFollowerState.objId >= MAP_OBJECTS_COUNT)
+	{
+		task->data[0] = FALSE;
+		return;
+	}
+
+	if (!task->data[0])
+	{
+		if (!gEventObjects[gFollowerState.objId].invisible
+		 && (ScriptContext1_IsScriptSetUp() || ScriptContext2_IsEnabled()))
+		{
+			GetPlayerPosition(&position);
+			if (GetCoordEventScriptAtPosition(&gMapHeader, position.x - 7, position.y - 7, position.height) != NULL)
+			{
+				task->data[1] = gSaveBlock1->location.mapGroup;
+				task->data[2] = gSaveBlock1->location.mapNum;
+				HideFollower();
+				task->data[0] = TRUE;
+			}
+		}
+		return;
+	}
+
+	// A warp owns follower visibility on the destination map.
+	if (task->data[1] != gSaveBlock1->location.mapGroup
+	 || task->data[2] != gSaveBlock1->location.mapNum)
+	{
+		task->data[0] = FALSE;
+		return;
+	}
+
+	if (!ScriptContext1_IsScriptSetUp() && !ScriptContext2_IsEnabled())
+	{
+		if (gFollowerState.inProgress
+		 && gFollowerState.objId < MAP_OBJECTS_COUNT
+		 && gEventObjects[gFollowerState.objId].invisible)
+			ShowFollower();
+		task->data[0] = FALSE;
+	}
+}
+#endif
