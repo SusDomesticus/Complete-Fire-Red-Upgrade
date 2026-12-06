@@ -360,6 +360,73 @@ void MetalBurstDamageCalculator(void)
 	}
 }
 
+void CounterDamageCalculator(void)
+{
+	if (GetBattlerTurnOrderNum(gBankTarget) > gCurrentTurnActionNumber)
+		gBattlescriptCurrInstr = BattleScript_ButItFailed - 5;
+
+	u8 atkSide = SIDE(gBankAttacker);
+	u8 defSide = SIDE(gProtectStructs[gBankAttacker].physicalBank);
+	u8 defSide2 = SIDE(gProtectStructs[gBankAttacker].specialBank);
+
+	if (gProtectStructs[gBankAttacker].physicalDmg && atkSide != defSide && gBattleMons[gProtectStructs[gBankAttacker].physicalBank].hp)
+	{
+		gBattleMoveDamage = (gProtectStructs[gBankAttacker].physicalDmg * 2);
+
+		if (IsMoveRedirectedByFollowMe(gCurrentMove, gBankAttacker, defSide))
+			gBankTarget = gSideTimers[defSide].followmeTarget;
+		else
+			gBankTarget = gProtectStructs[gBankAttacker].physicalBank;
+	}
+	else if (gProtectStructs[gBankAttacker].specialDmg && atkSide != defSide2 && gBattleMons[gProtectStructs[gBankAttacker].specialBank].hp)
+	{
+		gBattleMoveDamage = (gProtectStructs[gBankAttacker].specialDmg * 15) / 10;
+
+		if (IsMoveRedirectedByFollowMe(gCurrentMove, gBankAttacker, defSide2))
+			gBankTarget = gSideTimers[defSide2].followmeTarget;
+		else
+			gBankTarget = gProtectStructs[gBankAttacker].specialBank;
+	}
+	else
+	{
+		gSpecialStatuses[gBankAttacker].ppNotAffectedByPressure = 1;
+		gBattlescriptCurrInstr = BattleScript_ButItFailed - 5;
+	}
+}
+
+void MirrorCoatDamageCalculator(void)
+{
+	if (GetBattlerTurnOrderNum(gBankTarget) > gCurrentTurnActionNumber)
+		gBattlescriptCurrInstr = BattleScript_ButItFailed - 5;
+
+	u8 atkSide = SIDE(gBankAttacker);
+	u8 defSide = SIDE(gProtectStructs[gBankAttacker].physicalBank);
+	u8 defSide2 = SIDE(gProtectStructs[gBankAttacker].specialBank);
+
+	if (gProtectStructs[gBankAttacker].physicalDmg && atkSide != defSide && gBattleMons[gProtectStructs[gBankAttacker].physicalBank].hp)
+	{
+		gBattleMoveDamage = (gProtectStructs[gBankAttacker].physicalDmg * 15) / 10;
+
+		if (IsMoveRedirectedByFollowMe(gCurrentMove, gBankAttacker, defSide))
+			gBankTarget = gSideTimers[defSide].followmeTarget;
+		else
+			gBankTarget = gProtectStructs[gBankAttacker].physicalBank;
+	}
+	else if (gProtectStructs[gBankAttacker].specialDmg && atkSide != defSide2 && gBattleMons[gProtectStructs[gBankAttacker].specialBank].hp)
+	{
+		gBattleMoveDamage = (gProtectStructs[gBankAttacker].specialDmg * 2);
+
+		if (IsMoveRedirectedByFollowMe(gCurrentMove, gBankAttacker, defSide2))
+			gBankTarget = gSideTimers[defSide2].followmeTarget;
+		else
+			gBankTarget = gProtectStructs[gBankAttacker].specialBank;
+	}
+	else
+	{
+		gSpecialStatuses[gBankAttacker].ppNotAffectedByPressure = 1;
+		gBattlescriptCurrInstr = BattleScript_ButItFailed - 5;
+	}
+}
 
 void TryActivatePartnerSapSipper(void)
 {

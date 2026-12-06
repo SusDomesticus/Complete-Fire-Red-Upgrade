@@ -1429,7 +1429,7 @@ const struct Trainer gTrainers[] = {
 	    .party = {.NoItemDefaultMoves = sParty_TrainerLassSally}
 	},
 	[TRAINER_LASS_ROBIN] = {
-	    .partyFlags = 0,
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
 	    .trainerClass = CLASS_LASS,
 	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_FEMALE,
 	    .trainerPic = TRAINER_PIC_LASS,
@@ -1438,7 +1438,7 @@ const struct Trainer gTrainers[] = {
 	    .doubleBattle = FALSE,
 	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE,
 	    .partySize = NELEMS(sParty_TrainerLassRobin),
-	    .party = {.NoItemDefaultMoves = sParty_TrainerLassRobin}
+	    .party = {.ItemCustomMoves = sParty_TrainerLassRobin}
 	},
 	[TRAINER_LASS_CRISSY] = {
 	    .partyFlags = 0,
@@ -3096,6 +3096,54 @@ const struct Trainer gTrainers[] = {
 	    .partySize = NELEMS(sParty_TrainerGamerStan),
 	    .party = {.NoItemDefaultMoves = sParty_TrainerGamerStan}
 	},
+	[TRAINER_GAMER_DARIAN] = {
+	    .partyFlags = 0,
+	    .trainerClass = CLASS_GAMER,
+	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
+	    .trainerPic = TRAINER_PIC_GAMER,
+	    .trainerName = {_D, _a, _r, _i, _a, _n, _END},
+	    .items = {ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE},
+	    .doubleBattle = FALSE,
+	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE,
+	    .partySize = NELEMS(sParty_TrainerGamerDarian),
+	    .party = {.NoItemDefaultMoves = sParty_TrainerGamerDarian}
+	},
+	[TRAINER_GAMER_HUGO] = {
+	    .partyFlags = 0,
+	    .trainerClass = CLASS_GAMER,
+	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
+	    .trainerPic = TRAINER_PIC_GAMER,
+	    .trainerName = {_H, _u, _g, _o, _END},
+	    .items = {ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE},
+	    .doubleBattle = FALSE,
+	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE,
+	    .partySize = NELEMS(sParty_TrainerGamerHugo),
+	    .party = {.NoItemDefaultMoves = sParty_TrainerGamerHugo}
+	},
+	[TRAINER_GAMER_JASPER] = {
+	    .partyFlags = 0,
+	    .trainerClass = CLASS_GAMER,
+	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
+	    .trainerPic = TRAINER_PIC_GAMER,
+	    .trainerName = {_J, _a, _s, _p, _e, _r, _END},
+	    .items = {ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE},
+	    .doubleBattle = FALSE,
+	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE,
+	    .partySize = NELEMS(sParty_TrainerGamerJasper),
+	    .party = {.NoItemDefaultMoves = sParty_TrainerGamerJasper}
+	},
+	[TRAINER_GAMER_DIRK] = {
+	    .partyFlags = 0,
+	    .trainerClass = CLASS_GAMER,
+	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
+	    .trainerPic = TRAINER_PIC_GAMER,
+	    .trainerName = {_D, _i, _r, _k, _END},
+	    .items = {ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE},
+	    .doubleBattle = FALSE,
+	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE,
+	    .partySize = NELEMS(sParty_TrainerGamerDirk),
+	    .party = {.NoItemDefaultMoves = sParty_TrainerGamerDirk}
+	},
 	[TRAINER_GAMER_1] = {
 	    .partyFlags = 0,
 	    .trainerClass = CLASS_GAMER,
@@ -4117,7 +4165,7 @@ const struct Trainer gTrainers[] = {
 	    .party = {.NoItemDefaultMoves = sParty_TrainerScientistIvan}
 	},
 	[TRAINER_BOSS_GIOVANNI] = {
-	    .partyFlags = 0,
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
 	    .trainerClass = CLASS_BOSS,
 	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_AQUA,
 	    .trainerPic = TRAINER_PIC_GIOVANNI,
@@ -4126,7 +4174,7 @@ const struct Trainer gTrainers[] = {
 	    .doubleBattle = FALSE,
 	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE,
 	    .partySize = NELEMS(sParty_TrainerBossGiovanni),
-	    .party = {.NoItemDefaultMoves = sParty_TrainerBossGiovanni}
+	    .party = {.ItemCustomMoves = sParty_TrainerBossGiovanni}
 	},
 	[TRAINER_BOSS_GIOVANNI_2] = {
 	    .partyFlags = 0,
@@ -4813,19 +4861,19 @@ const struct Trainer gTrainers[] = {
 	    .party = {.ItemCustomMoves = sParty_TrainerEliteFourLance}
 	},
 	[TRAINER_LEADER_BROCK] = {
-	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES,
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
 	    .trainerClass = CLASS_LEADER,
 	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
 	    .trainerPic = TRAINER_PIC_BROCK,
 	    .trainerName = {_B, _r, _o, _c, _k, _END},
-	    .items = {ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE},
+	    .items = {ITEM_TERA_ORB, ITEM_NONE, ITEM_NONE, ITEM_NONE},
 	    .doubleBattle = FALSE,
 	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART,
 	    .partySize = NELEMS(sParty_TrainerLeaderBrock),
-	    .party = {.NoItemCustomMoves = sParty_TrainerLeaderBrock}
+	    .party = {.ItemCustomMoves = sParty_TrainerLeaderBrock}
 	},
 	[TRAINER_LEADER_MISTY] = {
-	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES,
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
 	    .trainerClass = CLASS_LEADER,
 	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_FEMALE,
 	    .trainerPic = TRAINER_PIC_MISTY,
@@ -4834,10 +4882,10 @@ const struct Trainer gTrainers[] = {
 	    .doubleBattle = FALSE,
 	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART,
 	    .partySize = NELEMS(sParty_TrainerLeaderMisty),
-	    .party = {.NoItemCustomMoves = sParty_TrainerLeaderMisty}
+	    .party = {.ItemCustomMoves = sParty_TrainerLeaderMisty}
 	},
 	[TRAINER_LEADER_LT_SURGE] = {
-	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES,
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
 	    .trainerClass = CLASS_LEADER,
 	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
 	    .trainerPic = TRAINER_PIC_LT_SURGE,
@@ -4846,19 +4894,19 @@ const struct Trainer gTrainers[] = {
 	    .doubleBattle = FALSE,
 	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART,
 	    .partySize = NELEMS(sParty_TrainerLeaderLtSurge),
-	    .party = {.NoItemCustomMoves = sParty_TrainerLeaderLtSurge}
+	    .party = {.ItemCustomMoves = sParty_TrainerLeaderLtSurge}
 	},
 	[TRAINER_LEADER_ERIKA] = {
-	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES,
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
 	    .trainerClass = CLASS_LEADER,
 	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_FEMALE,
 	    .trainerPic = TRAINER_PIC_ERIKA,
 	    .trainerName = {_E, _r, _i, _k, _a, _END},
-	    .items = {ITEM_HYPER_POTION, ITEM_FULL_HEAL, ITEM_NONE, ITEM_NONE},
+	    .items = {ITEM_HYPER_POTION, ITEM_HYPER_POTION, ITEM_FULL_HEAL, ITEM_FULL_HEAL},
 	    .doubleBattle = FALSE,
 	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART,
 	    .partySize = NELEMS(sParty_TrainerLeaderErika),
-	    .party = {.NoItemCustomMoves = sParty_TrainerLeaderErika}
+	    .party = {.ItemCustomMoves = sParty_TrainerLeaderErika}
 	},
 	[TRAINER_LEADER_KOGA] = {
 	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES,
@@ -4957,7 +5005,7 @@ const struct Trainer gTrainers[] = {
 	    .party = {.NoItemDefaultMoves = sParty_TrainerGentlemanWalter}
 	},
 	[TRAINER_RIVAL_SS_ANNE_SQUIRTLE] = {
-	    .partyFlags = 0,
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
 	    .trainerClass = CLASS_RIVAL_2,
 	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
 	    .trainerPic = TRAINER_PIC_BLUE_2,
@@ -4966,10 +5014,10 @@ const struct Trainer gTrainers[] = {
 	    .doubleBattle = FALSE,
 	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART,
 	    .partySize = NELEMS(sParty_TrainerRivalSsAnneSquirtle),
-	    .party = {.NoItemDefaultMoves = sParty_TrainerRivalSsAnneSquirtle}
+	    .party = {.ItemCustomMoves = sParty_TrainerRivalSsAnneSquirtle}
 	},
 	[TRAINER_RIVAL_SS_ANNE_BULBASAUR] = {
-	    .partyFlags = 0,
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
 	    .trainerClass = CLASS_RIVAL_2,
 	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
 	    .trainerPic = TRAINER_PIC_BLUE_2,
@@ -4978,10 +5026,10 @@ const struct Trainer gTrainers[] = {
 	    .doubleBattle = FALSE,
 	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART,
 	    .partySize = NELEMS(sParty_TrainerRivalSsAnneBulbasaur),
-	    .party = {.NoItemDefaultMoves = sParty_TrainerRivalSsAnneBulbasaur}
+	    .party = {.ItemCustomMoves = sParty_TrainerRivalSsAnneBulbasaur}
 	},
 	[TRAINER_RIVAL_SS_ANNE_CHARMANDER] = {
-	    .partyFlags = 0,
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
 	    .trainerClass = CLASS_RIVAL_2,
 	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
 	    .trainerPic = TRAINER_PIC_BLUE_2,
@@ -4990,10 +5038,10 @@ const struct Trainer gTrainers[] = {
 	    .doubleBattle = FALSE,
 	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART,
 	    .partySize = NELEMS(sParty_TrainerRivalSsAnneCharmander),
-	    .party = {.NoItemDefaultMoves = sParty_TrainerRivalSsAnneCharmander}
+	    .party = {.ItemCustomMoves = sParty_TrainerRivalSsAnneCharmander}
 	},
 	[TRAINER_RIVAL_POKEMON_TOWER_SQUIRTLE] = {
-	    .partyFlags = 0,
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
 	    .trainerClass = CLASS_RIVAL_2,
 	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
 	    .trainerPic = TRAINER_PIC_BLUE_2,
@@ -5002,10 +5050,10 @@ const struct Trainer gTrainers[] = {
 	    .doubleBattle = FALSE,
 	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART,
 	    .partySize = NELEMS(sParty_TrainerRivalPokemonTowerSquirtle),
-	    .party = {.NoItemDefaultMoves = sParty_TrainerRivalPokemonTowerSquirtle}
+	    .party = {.ItemCustomMoves = sParty_TrainerRivalPokemonTowerSquirtle}
 	},
 	[TRAINER_RIVAL_POKEMON_TOWER_BULBASAUR] = {
-	    .partyFlags = 0,
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
 	    .trainerClass = CLASS_RIVAL_2,
 	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
 	    .trainerPic = TRAINER_PIC_BLUE_2,
@@ -5014,7 +5062,19 @@ const struct Trainer gTrainers[] = {
 	    .doubleBattle = FALSE,
 	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART,
 	    .partySize = NELEMS(sParty_TrainerRivalPokemonTowerBulbasaur),
-	    .party = {.NoItemDefaultMoves = sParty_TrainerRivalPokemonTowerBulbasaur}
+	    .party = {.ItemCustomMoves = sParty_TrainerRivalPokemonTowerBulbasaur}
+	},
+	[TRAINER_RIVAL_POKEMON_TOWER_CHARMANDER] = {
+	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+	    .trainerClass = CLASS_RIVAL_2,
+	    .encounterMusic = TRAINER_ENCOUNTER_MUSIC_MALE,
+	    .trainerPic = TRAINER_PIC_BLUE_2,
+	    .trainerName = {_T, _e, _r, _r, _y, _END},
+	    .items = {ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE},
+	    .doubleBattle = FALSE,
+	    .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART,
+	    .partySize = NELEMS(sParty_TrainerRivalPokemonTowerBulbasaur),
+	    .party = {.ItemCustomMoves = sParty_TrainerRivalPokemonTowerCharmander}
 	},
 	[TRAINER_RIVAL_ROUTE22_LATE_SQUIRTLE] = {
 	    .partyFlags = PARTY_FLAG_CUSTOM_MOVES,

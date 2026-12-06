@@ -86,7 +86,7 @@ SystemScript_DisableSurfTurboBoost:
 SystemScript_PartyMenuFromField:
 	lockall
 	special SPECIAL_STOP_SOUNDS
-	sound 0x5 @SE_SELECT
+	sound 5 @SE_SELECT
 	fadescreen FADEOUT_BLACK
 	callasm InitPartyMenuFromField
 	releaseall
@@ -96,7 +96,7 @@ SystemScript_PartyMenuFromField:
 SystemScript_ItemMenuFromField:
 	lockall
 	special SPECIAL_STOP_SOUNDS
-	sound 0x5 @SE_SELECT
+	sound 5 @SE_SELECT
 	fadescreen FADEOUT_BLACK
 	callasm InitBagMenuFromField
 	releaseall

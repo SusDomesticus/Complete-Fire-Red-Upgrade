@@ -157,6 +157,8 @@
 #define MUS_RS_VS_E4              349 
 #define MUS_RS_VS_CHAMP           350 
 #define MUS_RS_VS_RIVAL           351 
+#define MUS_VS_TEAM_ROCKET        352 
+#define MUS_VS_ROCKET_BOSS        353 
 
 #ifdef UNBOUND //For Unbound
 

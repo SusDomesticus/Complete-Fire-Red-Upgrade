@@ -1300,7 +1300,7 @@ bool8 SpeciesHasHadronEngine(unusedArg u16 species)
 bool8 SpeciesHasMindsEye(unusedArg u16 species)
 {
 	#ifdef SPECIES_URSALUNA_BLOODMOON
-	return species == SPECIES_URSALUNA_BLOODMOON;
+	return species == SPECIES_URSALUNA_BLOODMOON || species == SPECIES_NOCTOWL;
 	#else
 	return FALSE;
 	#endif

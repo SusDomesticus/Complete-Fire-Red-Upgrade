@@ -402,7 +402,7 @@ static u8 GetNumHitsBasedOnMove(u16 move, u8 atkAbility, unusedArg u16 atkSpecie
 {
 	u8 numHits = 1;
 
-	if (move == MOVE_SURGINGSTRIKES
+	if (move == MOVE_SURGINGSTRIKES// || move == MOVE_WRAP 
 	#ifdef SPECIES_ASHGRENINJA
 	|| (move == MOVE_WATERSHURIKEN && atkSpecies == SPECIES_ASHGRENINJA)
 	#endif
@@ -2526,6 +2526,7 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			case MOVE_RAZORWIND:
 			case MOVE_ROLLOUT:
 			case MOVE_ICEBALL:
+			case MOVE_ELECTROBALL:
 				attack = monAtk->speed;
 				spAttack = monAtk->speed;
 				break;
@@ -2540,8 +2541,9 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			case MOVE_FIREPLEDGE:
 			case MOVE_WATERPLEDGE:
 			case MOVE_MEGADRAIN:
-				attack = monAtk->maxHP;
-				spAttack = monAtk->maxHP;
+			case MOVE_ALLURINGVOICE:
+				attack = (monAtk->maxHP * 50) / 100;
+				spAttack = (monAtk->maxHP * 50) / 100;
 				break;
 			default:
 				if (data->atkImposter)
@@ -2618,6 +2620,7 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			case MOVE_RAZORWIND:
 			case MOVE_ROLLOUT:
 			case MOVE_ICEBALL:
+			case MOVE_ELECTROBALL:
 				attack = gBattleMons[bankAtk].speed;
 				spAttack = gBattleMons[bankAtk].speed;
 				data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPEED);
@@ -2634,10 +2637,10 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			case MOVE_FIREPLEDGE:
 			case MOVE_WATERPLEDGE:
 			case MOVE_MEGADRAIN:
-				attack = gBattleMons[bankAtk].maxHP;
-				spAttack = gBattleMons[bankAtk].maxHP;
-				data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_DEF);
-				data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPDEF);
+				attack = (gBattleMons[bankAtk].maxHP * 50) / 100;
+				spAttack = (gBattleMons[bankAtk].maxHP * 50) / 100;
+				data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_ATK);
+				data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPATK);
 				break;
 			default:
 				attack = gBattleMons[bankAtk].attack;
@@ -2932,6 +2935,9 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 				attack /= 2;
 				spAttack /= 2;
 			}
+			//0.5x Decrement
+			if (data->moveSplit == SPLIT_SPECIAL)
+				damage = damage * 3 / 4;
 			break;
 
 		case ABILITY_FURCOAT:
@@ -2945,8 +2951,8 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			&& data->atkItemEffect !=
 ITEM_EFFECT_UTILITY_UMBRELLA)
 			{
-				data->defense *= 2;
-				data->spDefense *= 2;
+				defense *= 2;
+				spDefense *= 2;
 			}
 			break;
 
@@ -2954,8 +2960,8 @@ ITEM_EFFECT_UTILITY_UMBRELLA)
 		//2x Boost
 			if (WEATHER_HAS_EFFECT && (gBattleWeather & WEATHER_HAIL_ANY))
 			{
-				data->defense *= 2;
-				data->spDefense *= 2;
+				defense *= 2;
+				spDefense *= 2;
 			}
 			break;
 
@@ -2963,8 +2969,8 @@ ITEM_EFFECT_UTILITY_UMBRELLA)
 		//2x Boost
 			if (WEATHER_HAS_EFFECT && (gBattleWeather & WEATHER_SANDSTORM_ANY))
 			{
-				data->defense *=2;
-				data->spDefense *= 2;
+				defense *=2;
+				spDefense *= 2;
 			}
 			break;
 
@@ -3461,6 +3467,8 @@ ITEM_EFFECT_UTILITY_UMBRELLA)
 		//0.5x Decrement
 			if ((useMonAtk && CheckContactByMon(move, data->monAtk))
 			|| (!useMonAtk && CheckContact(move, bankAtk, bankDef)))
+				damage /= 2;
+			break;
 
 		case ABILITY_IMMUNITY:
 		//0.5x Decrement

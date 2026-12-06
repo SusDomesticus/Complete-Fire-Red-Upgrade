@@ -193,7 +193,7 @@ gNaturalGiftTable:
 .hword ITEM_STARF_BERRY
 .byte TYPE_PSYCHIC, 100
 
-.hword ITEM_ENIGMA_BERRY_OLD
+.hword ITEM_ENIGMA_BERRY
 .byte TYPE_BUG, 100
 
 .hword ITEM_MICLE_BERRY

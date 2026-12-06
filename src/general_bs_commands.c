@@ -40,6 +40,8 @@
 #include "../include/new/util.h"
 #include "../include/new/terastallization.h"
 
+
+
 /*
 general_bs_commands.c
 	functions that support the battle scripting in assembly/battle_scripts
@@ -3618,7 +3620,103 @@ s32 GetPsywaveDamage(u8 level, u8 randDamage)
 	return MathMax(1, (level * (randDamage + 50)) / 100);
 }
 
+void atkA1_counterdamagecalculator(void) {
+    u8 atk = gBankAttacker;
+    u8 atkSide = SIDE(atk);
 
+    u8 physBank = gProtectStructs[atk].physicalBank;
+    u8 specBank  = gProtectStructs[atk].specialBank;
+    s32 physDmg = gProtectStructs[atk].physicalDmg;
+    s32 specDmg = gProtectStructs[atk].specialDmg;
+
+    bool8 shouldCounter = FALSE;
+    u8 targetBank = 0xFF;
+    s32 counterDamage = 0;
+
+    // Strict checks: damage must be >0, bank must be valid, bank must not be the attacker, bank must be alive
+    if (physDmg > 0 && physBank != 0xFF && physBank != atk && SIDE(physBank) != atkSide && gBattleMons[physBank].hp) {
+        shouldCounter = TRUE;
+        targetBank = physBank;
+        counterDamage = physDmg * 2;
+    }
+    else if (specDmg > 0 && specBank != 0xFF && specBank != atk && SIDE(specBank) != atkSide && gBattleMons[specBank].hp) {
+        shouldCounter = TRUE;
+        targetBank = specBank;
+        // 1.5x rounding down, consistent with integer math
+        counterDamage = (specDmg * 15) / 10;
+    }
+
+    if (!shouldCounter) {
+        // Fail
+        gSpecialStatuses[atk].ppNotAffectedByPressure = 1;
+        gBattlescriptCurrInstr = T1_READ_PTR(gBattlescriptCurrInstr + 1);
+        return;
+    }
+
+    // Success: choose redirect target if needed
+    if (IsMoveRedirectedByFollowMe(gCurrentMove, atk, SIDE(targetBank)))
+        gBankTarget = gSideTimers[SIDE(targetBank)].followmeTarget;
+    else
+        gBankTarget = targetBank;
+
+    // Commit damage and clear stale recorded damage so other code can't reuse it accidentally
+    gBattleMoveDamage = counterDamage;
+    gProtectStructs[atk].physicalDmg = 0;
+    gProtectStructs[atk].specialDmg  = 0;
+
+    // Advance battlescript to the "deal damage" path (same as original)
+    gBattlescriptCurrInstr += 5;
+    return;
+}
+
+void atkA2_mirrorcoatdamagecalculator(void) {
+    u8 atk = gBankAttacker;
+    u8 atkSide = SIDE(atk);
+
+    u8 physBank = gProtectStructs[atk].physicalBank;
+    u8 specBank  = gProtectStructs[atk].specialBank;
+    s32 physDmg = gProtectStructs[atk].physicalDmg;
+    s32 specDmg = gProtectStructs[atk].specialDmg;
+
+    bool8 shouldCounter = FALSE;
+    u8 targetBank = 0xFF;
+    s32 counterDamage = 0;
+
+   
+    if (physDmg > 0 && physBank != 0xFF && physBank != atk && SIDE(physBank) != atkSide && gBattleMons[physBank].hp) {
+        shouldCounter = TRUE;
+        targetBank = physBank;
+        counterDamage = (physDmg * 15) / 10;
+    }
+    else if (specDmg > 0 && specBank != 0xFF && specBank != atk && SIDE(specBank) != atkSide && gBattleMons[specBank].hp) {
+        shouldCounter = TRUE;
+        targetBank = specBank;
+        counterDamage = specDmg * 2;
+    }
+
+    if (!shouldCounter) {
+        gSpecialStatuses[atk].ppNotAffectedByPressure = 1;
+        gBattlescriptCurrInstr = T1_READ_PTR(gBattlescriptCurrInstr + 1);
+        return;
+    }
+
+ 
+    if (IsMoveRedirectedByFollowMe(gCurrentMove, atk, SIDE(targetBank)))
+        gBankTarget = gSideTimers[SIDE(targetBank)].followmeTarget;
+    else
+        gBankTarget = targetBank;
+
+    
+    gBattleMoveDamage = counterDamage;
+    gProtectStructs[atk].physicalDmg = 0;
+    gProtectStructs[atk].specialDmg  = 0;
+
+    
+    gBattlescriptCurrInstr += 5;
+    return;
+}
+
+/*
 void atkA1_counterdamagecalculator(void) {
 	u8 atkSide = SIDE(gBankAttacker);
 	u8 defSidePhysical = SIDE(gProtectStructs[gBankAttacker].physicalBank);
@@ -3658,8 +3756,8 @@ void atkA1_counterdamagecalculator(void) {
 		gBattlescriptCurrInstr = T1_READ_PTR(gBattlescriptCurrInstr + 1); // fail
 	}
 }
-
-
+*/
+/*
 void atkA2_mirrorcoatdamagecalculator(void) {
 	u8 atkSide = SIDE(gBankAttacker);
 	u8 defSideSpecial = SIDE(gProtectStructs[gBankAttacker].specialBank);
@@ -3699,7 +3797,7 @@ void atkA2_mirrorcoatdamagecalculator(void) {
 		gBattlescriptCurrInstr = T1_READ_PTR(gBattlescriptCurrInstr + 1); // fail
 	}
 }
-
+*/
 
 /*
 void atkA1_counterdamagecalculator(void) {

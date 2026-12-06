@@ -1469,7 +1469,7 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, u8 ability, u8 special, u16 moveArg)
 					&& !BATTLER_MAX_HP(bank))
 					{
 						BattleScriptPushCursorAndCallback(BattleScript_RainDishActivates);
-						gBattleMoveDamage = MathMax(1, GetBaseMaxHP(bank) / 4);
+						gBattleMoveDamage = MathMax(1, GetBaseMaxHP(bank) / 6);
 						gBattleMoveDamage *= -1;
 						effect++;
 					}
@@ -1497,7 +1497,7 @@ u8 AbilityBattleEffects(u8 caseID, u8 bank, u8 ability, u8 special, u16 moveArg)
 				case ABILITY_ICEBODY:
 					if (WEATHER_HAS_EFFECT && (gBattleWeather & WEATHER_HAIL_ANY) && !BATTLER_MAX_HP(bank))
 					{
-						gBattleMoveDamage = MathMax(1, GetBaseMaxHP(bank) / 4);
+						gBattleMoveDamage = MathMax(1, GetBaseMaxHP(bank) / 6);
 						gBattleMoveDamage *= -1;
 						BattleScriptExecute(BattleScript_RainDishActivates);
 						effect++;

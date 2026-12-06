@@ -2432,8 +2432,7 @@ static u32 BoostSpeedByItemEffect(u8 itemEffect, u8 itemQuality, u16 species, u3
 			speed /= 2;
 			break;
 		case ITEM_EFFECT_QUICK_POWDER:
-			if (species == SPECIES_DITTO)
-				speed *= 2;
+			speed = (speed * 12) / 10;
 	}
 
 	return speed;

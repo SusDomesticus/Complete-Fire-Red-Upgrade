@@ -56,6 +56,20 @@ static void sub_80300F4(u8 taskId);
 static u32 GetExpToLevel(u8 toLevel, u8 growthRate);
 static void MonGainEVs(struct Pokemon *mon, u16 defeatedSpecies);
 
+const u16 LevelCaps[] =
+{
+18, //Cap Before Badge 1
+30, //Cap Before Badge 2
+40, //Cap Before Badge 3
+50, //Cap Before Badge 4
+60, //Cap Before Badge 5
+70, //Cap Before Badge 6
+80, //Cap Before Badge 7
+90, //Cap Before Badge 8
+100, //Cap Before E4
+100 //Cap After Game Clear
+};
+
 u8 GetBadgeCount() {
 	u8 badgeCount = 0;
 
@@ -313,6 +327,8 @@ void atk23_getexp(void)
 
 	SKIP_EXP_CALC:
 		calculatedExp = MathMax(1, calculatedExp);
+		u8 badgeCount = LevelCaps[GetBadgeCount()];
+		if (pokeLevel >= badgeCount) calculatedExp = 1;
 		gBattleMoveDamage = calculatedExp;
 
 		gBattleScripting.expStateTracker++;

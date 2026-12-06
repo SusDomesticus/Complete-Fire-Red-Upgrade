@@ -472,11 +472,13 @@ BS_015_RaiseUserAcc1:
 	setstatchanger STAT_ACC | INCREASE_1
 	goto BS_BUFF_ATK_STATS
 
+
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 .global BS_016_RaiseUserEvsn1
 BS_016_RaiseUserEvsn1:
 	jumpifmove MOVE_ACUPRESSURE AcupressureBS
+	jumpifmove MOVE_SWAGGER SwaggerBS
 	setstatchanger STAT_EVSN | INCREASE_1
 	goto BS_BUFF_ATK_STATS
 
@@ -492,6 +494,34 @@ AcupressureBS:
 	setgraphicalstatchangevalues
 	playanimation BANK_TARGET 0x1 ANIM_ARG_1
 	printfromtable gStatUpStringIds
+	waitmessage DELAY_1SECOND
+	goto BS_MOVE_END
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+SwaggerBS:
+	attackcanceler
+	attackstring
+	ppreduce
+	jumpifstat BANK_TARGET LESSTHAN STAT_ATK STAT_MAX Swagger_Atk
+	jumpifstat BANK_TARGET EQUALS STAT_EVSN STAT_MAX 0x81D85E7
+
+Swagger_Atk:
+	attackanimation
+	waitanimation
+	setbyte STAT_ANIM_PLAYED 0x0
+	playstatchangeanimation BANK_ATTACKER, STAT_ANIM_ATK | STAT_ANIM_ACC, STAT_ANIM_UP | STAT_ANIM_IGNORE_ABILITIES
+	setstatchanger STAT_ATK | INCREASE_1
+	statbuffchange STAT_ATTACKER | STAT_BS_PTR | STAT_CERTAIN Swagger_Acc
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 Swagger_Acc
+	printfromtable 0x83FE57C
+	waitmessage DELAY_1SECOND
+
+Swagger_Acc:
+	setstatchanger STAT_EVSN | INCREASE_1
+	statbuffchange STAT_ATTACKER | STAT_BS_PTR | STAT_CERTAIN BS_MOVE_END
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 BS_MOVE_END
+	printfromtable 0x83FE57C
 	waitmessage DELAY_1SECOND
 	goto BS_MOVE_END
 
@@ -1128,7 +1158,27 @@ BS_043_HighCritRatio:
 
 .global BS_044_HitTwice
 BS_044_HitTwice:
+	jumpifmove MOVE_DOUBLEKICK DoubleKick_BS
 	goto BS_STANDARD_HIT
+
+DoubleKick_BS:
+	attackcanceler
+	accuracycheck BS_MOVE_MISSED 0x0
+	call STANDARD_DAMAGE
+	jumpiffainted BANK_TARGET BS_MOVE_FAINT
+	jumpifmovehadnoeffect BS_MOVE_FAINT
+	jumpifstatcanbelowered BANK_TARGET STAT_DEF DoubleKick_Def
+	pause 0x10
+	goto DoubleKick_SkipAnim
+	
+DoubleKick_Def:
+	setmoveeffect MOVE_EFFECT_DEF_MINUS_1
+	seteffectwithchancetarget
+	jumpifbyte GREATERTHAN MULTISTRING_CHOOSER 0x2 BS_MOVE_FAINT
+	waitmessage DELAY_1SECOND
+	
+DoubleKick_SkipAnim:
+	goto BS_MOVE_FAINT
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -2102,7 +2152,6 @@ NightShadeBS:
 	waitanimation
 	nightshadedamageeffect
 	adjustsetdamage
-	flash BANK_TARGET
 	waitstateatk
 	graphicalhpupdate BANK_TARGET
 	datahpupdate BANK_TARGET
@@ -2430,11 +2479,20 @@ BS_104_TripleKick:
 	attackstring
 	ppreduce
 	jumpifmove MOVE_TRIPLEAXEL BS_TripleAxel
+	jumpifmove MOVE_WRAP BS_Wrap
+	jumpifmove MOVE_FIRESPIN BS_Wrap
+	jumpifmove MOVE_WHIRLPOOL BS_Wrap
+	jumpifmove MOVE_SANDTOMB BS_Wrap
 	addbyte TRIPLE_KICK_POWER 10
 	goto BS_HIT_FROM_DAMAGE_CALC
 
 BS_TripleAxel:
 	addbyte TRIPLE_KICK_POWER 20
+	goto BS_HIT_FROM_DAMAGE_CALC
+
+BS_Wrap:
+	setbyte TRIPLE_KICK_POWER 35
+	setmoveeffect MOVE_EFFECT_WRAP
 	goto BS_HIT_FROM_DAMAGE_CALC
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -3276,6 +3334,7 @@ BS_130_Sonicboom:
 	setword DAMAGE_LOC 0x0
 	setbyte DAMAGE_LOC 20
 	adjustsetdamage
+	setmoveeffect MOVE_EFFECT_FLINCH
 	goto BS_HIT_FROM_ATTACKANIMATION
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -3918,12 +3977,12 @@ BS_166_Flatter:
 	attackcanceler
 	jumpifbehindsubstitute BANK_TARGET BS_MAKE_MOVE_MISS
 	accuracycheck BS_MOVE_MISSED 0x0
-	jumpifconfusedandstatmaxed STAT_SPATK FAILED_PRE
+	jumpifconfusedandstatmaxed STAT_ATK FAILED_PRE
 	attackstring
 	ppreduce
 	attackanimation
 	waitanimation
-	setstatchanger STAT_SPATK | INCREASE_1
+	setstatchanger STAT_ATK | INCREASE_2
 	statbuffchange STAT_TARGET | STAT_BS_PTR SwaggerTryConfuseBS
 	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 SwaggerTryConfuseBS
 	setgraphicalstatchangevalues
@@ -4110,7 +4169,7 @@ BS_174_Charge:
 	waitanimation
 	printstring 0xA5
 	waitmessage DELAY_1SECOND
-	setmoveeffect MOVE_EFFECT_SP_DEF_PLUS_1 | MOVE_EFFECT_AFFECTS_USER
+	setmoveeffect MOVE_EFFECT_SPD_PLUS_1 | MOVE_EFFECT_AFFECTS_USER
 	seteffectprimary
 	goto BS_MOVE_END
 
@@ -6053,7 +6112,6 @@ BS_231_AttackBlockers:
 	jumpifmove MOVE_POWDER PowderBS
 	jumpifmove MOVE_TELEKINESIS TelekinesisBS
 	jumpifmove MOVE_XSCISSOR XScissorBS
-	jumpifmove MOVE_PUNISHMENT XScissorBS
 	jumpifmove MOVE_PSYCHICNOISE PsychicNoiseBS
 	
 HealBlockBS:

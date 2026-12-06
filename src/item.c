@@ -290,7 +290,7 @@ u8 BerryIdFromItemId(u16 item)
 		return secondaryId;
 
 	if (item < ITEM_CHERI_BERRY
-	||  item >= ITEM_ENIGMA_BERRY_OLD)
+	||  item >= ITEM_ENIGMA_BERRY)
 		return 255;
 
 	return item - ITEM_CHERI_BERRY;

@@ -95,7 +95,7 @@ bool16 TextPrinterWaitWithDownArrow(struct TextPrinter *textPrinter)
 		|| (JOY_HELD(R_BUTTON) && IsAutoScrollEnabled()))
 		{
 			result = TRUE;
-			PlaySE(SE_SELECT);
+			PlaySE(SE_M_LOCK_ON);
 		}
 	}
 
@@ -115,7 +115,7 @@ bool16 TextPrinterWait(struct TextPrinter *textPrinter)
 		|| (JOY_HELD(R_BUTTON) && IsAutoScrollEnabled()))
 		{
 			result = TRUE;
-			PlaySE(SE_SELECT);
+			PlaySE(SE_M_LOCK_ON);
 		}
 	}
 

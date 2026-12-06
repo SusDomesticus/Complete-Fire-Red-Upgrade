@@ -119,7 +119,7 @@ void HandleInputChooseMove(void)
 		u8 moveTarget;
 		u16 chosenMove = moveInfo->moves[gMoveSelectionCursor[gActiveBattler]];
 
-		PlaySE(SE_SELECT);
+		PlaySE(SE_RG_BAG2);
 		if (chosenMove == MOVE_CURSE)
 		{
 			if (moveInfo->monType1 != TYPE_GHOST && moveInfo->monType2 != TYPE_GHOST && moveInfo->monType3 != TYPE_GHOST)
@@ -206,7 +206,7 @@ void HandleInputChooseMove(void)
 		gNewBS->zMoveData.viewingDetails = FALSE;
 		gNewBS->dynamaxData.viewing = FALSE;
 		gMoveSelectionCursor[gActiveBattler] = 0;
-		PlaySE(SE_SELECT);
+		PlaySE(SE_RG_BAG2);
 		EmitTwoReturnValues(1, 10, 0xFFFF);
 		PlayerBufferExecCompleted();
 		ResetPaletteFadeControl();

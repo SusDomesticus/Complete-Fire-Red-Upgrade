@@ -912,7 +912,7 @@ Cud Chew
 Earth Eater
 
 #org @gText_AbilityName_Electromorphosis
-Electromorphosis
+Electromorph
 
 #org @gText_AbilityName_GoodAsGold
 Good As Gold
@@ -927,7 +927,7 @@ HadronEngine
 Mind[B4]s Eye
 
 #org @gText_AbilityName_MyceliumMight
-Mycelium Might
+Super Shroom
 
 #org @gText_AbilityName_Opportunist
 Opportunist
@@ -936,16 +936,16 @@ Opportunist
 Orichalcum Pulse
 
 #org @NAME_FULL_METAL_BODY
-Full Metal Body
+FullMetalBod
 
 #org @gText_AbilityName_Protosynthesis
 Protosynthesis
 
 #org @gText_AbilityName_PureSalt
-Purifying Salt
+Purify Salt
 
 #org @gText_AbilityName_RockyPayload
-Rock Payload
+RockyPayload
 
 #org @gText_AbilityName_SeedSower
 Seed Sower
@@ -954,10 +954,10 @@ Seed Sower
 Sharpness
 
 #org @gText_AbilityName_SupremeOverlord
-Supreme Overlord
+Overlord
 
 #org @gText_AbilityName_SuperSweetSyrup
-Supsweet Syrup
+Sweet Syrup
 
 #org @gText_AbilityName_TeraShift
 Tera Shift
@@ -966,19 +966,19 @@ Tera Shift
 Tera Shell
 
 #org @gText_AbilityName_ThermalExchange
-Thermal Exchange
+HeatExchange
 
 #org @gText_AbilityName_ToxicChain
 Toxic Chain
 
 #org @gText_AbilityName_PoisonPuppeteer
-Poison Puppeter
+PoisonPuppet
 
 #org @gText_AbilityName_ToxicDebris
 Toxic Debris
 
 #org @gText_AbilityName_WellBakedBody
-Well-Baked Body
+Well-Baked
 
 #org @gText_AbilityName_WindPower
 Wind Power

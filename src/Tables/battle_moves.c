@@ -337,10 +337,10 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_BIND] =
 	{
 		.effect = EFFECT_TRAP,
-		.power = 15,
+		.power = 60,
 		.type = TYPE_NORMAL,
-		.accuracy = 85,
-		.pp = 20,
+		.accuracy = 95,
+		.pp = 15,
 		.secondaryEffectChance = 100,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
@@ -404,8 +404,8 @@ const struct BattleMove gBattleMoves[] =
 		.power = 30,
 		.type = TYPE_FIGHTING,
 		.accuracy = 100,
-		.pp = 30,
-		.secondaryEffectChance = 0,
+		.pp = 20,
+		.secondaryEffectChance = 50,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
 		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
@@ -467,8 +467,8 @@ const struct BattleMove gBattleMoves[] =
 		.effect = EFFECT_ACCURACY_DOWN,
 		.power = 0,
 		.type = TYPE_GROUND,
-		.accuracy = 100,
-		.pp = 15,
+		.accuracy = 75,
+		.pp = 10,
 		.secondaryEffectChance = 0,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
@@ -576,12 +576,12 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_WRAP] =
 	{
-		.effect = EFFECT_TRAP,
-		.power = 105,
+		.effect = EFFECT_TRIPLE_KICK,
+		.power = 25,
 		.type = TYPE_NORMAL,
 		.accuracy = 90,
-		.pp = 20,
-		.secondaryEffectChance = 100,
+		.pp = 10,
+		.secondaryEffectChance = 30,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
 		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
@@ -804,10 +804,10 @@ const struct BattleMove gBattleMoves[] =
 		.power = 1,
 		.type = TYPE_NORMAL,
 		.accuracy = 90,
-		.pp = 20,
-		.secondaryEffectChance = 0,
+		.pp = 5,
+		.secondaryEffectChance = 70,
 		.target = MOVE_TARGET_SELECTED,
-		.priority = 0,
+		.priority = 5,
 		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
 		.z_move_power = 100,
 		.split = SPLIT_SPECIAL,
@@ -1364,12 +1364,12 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_FIRESPIN] =
 	{
-		.effect = EFFECT_TRAP,
-		.power = 105,
+		.effect = EFFECT_TRIPLE_KICK,
+		.power = 25,
 		.type = TYPE_FIRE,
 		.accuracy = 85,
-		.pp = 15,
-		.secondaryEffectChance = 100,
+		.pp = 10,
+		.secondaryEffectChance = 30,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
 		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
@@ -2101,9 +2101,9 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_CLAMP] =
 	{
 		.effect = EFFECT_TRAP,
-		.power = 105,
+		.power = 60,
 		.type = TYPE_WATER,
-		.accuracy = 85,
+		.accuracy = 90,
 		.pp = 15,
 		.secondaryEffectChance = 100,
 		.target = MOVE_TARGET_SELECTED,
@@ -2164,14 +2164,14 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_CONSTRICT] =
 	{
-		.effect = EFFECT_SPEED_DOWN_HIT,
-		.power = 10,
+		.effect = EFFECT_FLINCH_HIT,
+		.power = 30,
 		.type = TYPE_NORMAL,
 		.accuracy = 100,
-		.pp = 35,
-		.secondaryEffectChance = 10,
+		.pp = 25,
+		.secondaryEffectChance = 70,
 		.target = MOVE_TARGET_SELECTED,
-		.priority = 0,
+		.priority = 1,
 		.flags = FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
 		.z_move_power = 100,
 		.split = SPLIT_PHYSICAL,
@@ -2592,7 +2592,7 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_HYPERFANG] =
 	{
-		.effect = EFFECT_FLINCH_HIT,
+		.effect = EFFECT_HIGH_CRITICAL,
 		.power = 80,
 		.type = TYPE_NORMAL,
 		.accuracy = 90,
@@ -3380,13 +3380,13 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_SWAGGER] =
 	{
-		.effect = EFFECT_SWAGGER,
+		.effect = EFFECT_EVASION_UP,
 		.power = 0,
 		.type = TYPE_NORMAL,
-		.accuracy = 85,
+		.accuracy = 100,
 		.pp = 15,
 		.secondaryEffectChance = 100,
-		.target = MOVE_TARGET_SELECTED,
+		.target = MOVE_TARGET_USER,
 		.priority = 0,
 		.flags = FLAG_PROTECT_AFFECTED | FLAG_MAGIC_COAT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
 		.z_move_power = 0,
@@ -4072,12 +4072,12 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_WHIRLPOOL] =
 	{
-		.effect = EFFECT_TRAP,
-		.power = 105,
+		.effect = EFFECT_TRIPLE_KICK,
+		.power = 25,
 		.type = TYPE_WATER,
 		.accuracy = 85,
-		.pp = 15,
-		.secondaryEffectChance = 100,
+		.pp = 10,
+		.secondaryEffectChance = 30,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
 		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
@@ -5336,12 +5336,12 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_SANDTOMB] =
 	{
-		.effect = EFFECT_TRAP,
-		.power = 105,
+		.effect = EFFECT_TRIPLE_KICK,
+		.power = 25,
 		.type = TYPE_GROUND,
 		.accuracy = 85,
-		.pp = 15,
-		.secondaryEffectChance = 100,
+		.pp = 10,
+		.secondaryEffectChance = 30,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
 		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
@@ -5708,13 +5708,13 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_SHOCKWAVE] =
 	{
-		.effect = EFFECT_ALWAYS_HIT,
+		.effect = EFFECT_SPEED_DOWN_HIT,
 		.power = 60,
 		.type = TYPE_ELECTRIC,
 		.accuracy = 0,
 		.pp = 20,
-		.secondaryEffectChance = 0,
-		.target = MOVE_TARGET_SELECTED,
+		.secondaryEffectChance = 100,
+		.target = MOVE_TARGET_BOTH,
 		.priority = 0,
 		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
 		.z_move_power = 120,
@@ -7860,7 +7860,7 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_PUNISHMENT] =
 	{
-		.effect = EFFECT_ATTACK_BLOCKERS,
+		.effect = EFFECT_HIT,
 		.power = 60, //Starts at 60 so best to show it to the player
 		.type = TYPE_DARK,
 		.accuracy = 100,
@@ -8664,11 +8664,11 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_SYNCHRONOISE] =
 	{
-		.effect = EFFECT_HIT,
-		.power = 120,
+		.effect = EFFECT_0HKO,
+		.power = 1,
 		.type = TYPE_PSYCHIC,
 		.accuracy = 100,
-		.pp = 10,
+		.pp = 5,
 		.secondaryEffectChance = 0,
 		.target = MOVE_TARGET_FOES_AND_ALLY,
 		.priority = 0,
@@ -11389,7 +11389,7 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_OVERDRIVE] =
 	{
 		.effect = 0,
-		.power = 80,
+		.power = 90,
 		.type = TYPE_ELECTRIC,
 		.accuracy = 100,
 		.pp = 10,
@@ -15965,7 +15965,7 @@ const struct BattleMove gBattleMoves[] =
 	{
 		.effect = EFFECT_DOUBLE_HIT,
 		.power = 50,
-		.type = TYPE_DRAGON,
+		.type = TYPE_STEEL,
 		.accuracy = 0,
 		.pp = 10,
 		.secondaryEffectChance = 0,
@@ -16078,7 +16078,7 @@ const struct BattleMove gBattleMoves[] =
 		.effect = EFFECT_RECOIL_IF_MISS,
 		.power = 100,
 		.type = TYPE_ELECTRIC,
-		.accuracy = 100,
+		.accuracy = 95,
 		.pp = 15,
 		.secondaryEffectChance = 0,
 		.target = MOVE_TARGET_SELECTED,

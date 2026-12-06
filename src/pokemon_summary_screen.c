@@ -293,7 +293,7 @@ u8 GetNatureTextColor(s8 natureMod)
     else
         return 2;
 }
-
+/*
 extern const u16 sIVRankings_E_MinusPal[];
 extern const u8 sIVRankings_E_MinusTiles[];
 extern const u8 sIVRankings_ETiles[];
@@ -332,38 +332,38 @@ static const u8 * const sIVRankings_Images[] =
     [29 ... 30] = sIVRankings_A_PlusTiles,
     [31] = sIVRankings_STiles,
 };
-
-#define HP_TEXT_X_POS 14
-#define STATS_TEXT_POS 50
-#define EXP_TEXT_X_POS1 15
-#define EXP_TEXT_X_POS2 15
-#define HP_TEXT_Y_POS 4
-#define ATK_TEXT_Y_POS 22
-#define DEF_TEXT_Y_POS 35
-#define SPATK_TEXT_Y_POS 48
-#define SPDEF_TEXT_Y_POS 61
-#define SPD_TEXT_Y_POS 74
-#define EXP1_TEXT_Y_POS 87
-#define EXP2_TEXT_Y_POS 100
+*/
+#define HP_TEXT_X_POS 36
+#define STATS_TEXT_POS 60
+#define EXP_TEXT_X_POS1 0
+#define EXP_TEXT_X_POS2 58
+#define HP_TEXT_Y_POS 0
+#define ATK_TEXT_Y_POS 20
+#define DEF_TEXT_Y_POS 32
+#define SPATK_TEXT_Y_POS 44
+#define SPDEF_TEXT_Y_POS 56
+#define SPD_TEXT_Y_POS 68
+#define EXP1_TEXT_Y_POS 92
+#define EXP2_TEXT_Y_POS 92
 #define STATS_IV_POS_X 15
 #define HP_IV_POS_Y 6
 #define ATK_IV_POS_Y 23
 #define DEF_IV_POS_Y 36
 #define SPATK_IV_POS_Y 49
 #define SPDEF_IV_POS_Y 62
-#define SPD_IV_POS_Y 75
+#define SPD_IV_POS_Y 75 
 
 void PrintSkillsPage(void)
 {
     const s8 *natureMod = sNatureStatTable[GetNature(&sMonSummaryScreen->currentMon)];
 
-	u8 hpIv, atkIv, defIv, spAtkIv, spDefIv, spdIv;
+	/*u8 hpIv, atkIv, defIv, spAtkIv, spDefIv, spdIv;
     hpIv = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_HP_IV, NULL);
     atkIv = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_ATK_IV, NULL);
     defIv = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_DEF_IV, NULL);
     spAtkIv = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_SPATK_IV, NULL);
     spDefIv = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_SPDEF_IV, NULL);
-    spdIv = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_SPEED_IV, NULL);
+    spdIv = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_SPEED_IV, NULL);*/
 
     AddTextPrinterParameterized3(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], FONT_NORMAL, HP_TEXT_X_POS + sMonSkillsPrinterXpos->curHpStr, HP_TEXT_Y_POS, sLevelNickTextColors[0], TEXT_SKIP_DRAW, sMonSummaryScreen->summary.curHpStrBuf);
     AddTextPrinterParameterized3(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], FONT_NORMAL, STATS_TEXT_POS + sMonSkillsPrinterXpos->atkStr, ATK_TEXT_Y_POS, sNatureTextColors[GetNatureTextColor(natureMod[STAT_ATK - 1])], TEXT_SKIP_DRAW, sMonSummaryScreen->summary.statValueStrBufs[PSS_STAT_ATK]);
@@ -374,11 +374,11 @@ void PrintSkillsPage(void)
     AddTextPrinterParameterized3(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], FONT_NORMAL, EXP_TEXT_X_POS1 + sMonSkillsPrinterXpos->expStr, EXP1_TEXT_Y_POS, sLevelNickTextColors[0], TEXT_SKIP_DRAW, sMonSummaryScreen->summary.expPointsStrBuf);
     AddTextPrinterParameterized3(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], FONT_NORMAL, EXP_TEXT_X_POS2 + sMonSkillsPrinterXpos->toNextLevel, EXP2_TEXT_Y_POS, sLevelNickTextColors[0], TEXT_SKIP_DRAW, sMonSummaryScreen->summary.expToNextLevelStrBuf);
 
-	BlitBitmapRectToWindow(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], sIVRankings_Images[hpIv], 0, 0, 8, 8, STATS_IV_POS_X , HP_IV_POS_Y , 16, 8);
+	/*BlitBitmapRectToWindow(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], sIVRankings_Images[hpIv], 0, 0, 8, 8, STATS_IV_POS_X , HP_IV_POS_Y , 16, 8);
     BlitBitmapRectToWindow(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], sIVRankings_Images[atkIv], 0, 0, 8, 8, STATS_IV_POS_X , ATK_IV_POS_Y , 16, 8);
     BlitBitmapRectToWindow(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], sIVRankings_Images[defIv], 0, 0, 8, 8, STATS_IV_POS_X , DEF_IV_POS_Y , 16, 8);
     BlitBitmapRectToWindow(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], sIVRankings_Images[spAtkIv], 0, 0, 8, 8, STATS_IV_POS_X , SPATK_IV_POS_Y , 16, 8);
     BlitBitmapRectToWindow(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], sIVRankings_Images[spDefIv], 0, 0, 8, 8, STATS_IV_POS_X , SPDEF_IV_POS_Y , 16, 8);
-    BlitBitmapRectToWindow(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], sIVRankings_Images[spdIv], 0, 0, 8, 8, STATS_IV_POS_X , SPD_IV_POS_Y , 16, 8);
+    BlitBitmapRectToWindow(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], sIVRankings_Images[spdIv], 0, 0, 8, 8, STATS_IV_POS_X , SPD_IV_POS_Y , 16, 8);*/
 }
 #endif

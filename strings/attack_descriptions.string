@@ -30,6 +30,9 @@ A blizzard strikes\nthe opposing team.\nIt may also freeze\nthem solid.
 #org @DESC_GROWTH
 The user's body is\nforced to grow,\nraising the Attack\nand Sp. Atk stats.
 
+#org @DESC_SWIFT
+Star-shaped rays\nthat never miss are\nmore powerful the faster\nthe user is.
+
 #org @DESC_TRIATTACK
 #ifdef FROSTBITE
 A simultaneous\n3-beam attack that\nmay paralyze, burn,\nor frostbite the foe.
