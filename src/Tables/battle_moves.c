@@ -2384,13 +2384,13 @@ const struct BattleMove gBattleMoves[] =
 
 	[MOVE_BUBBLE] =
 	{
-		.effect = EFFECT_SPEED_DOWN_HIT,
-		.power = 40,
+		.effect = EFFECT_ABSORB,
+		.power = 60,
 		.type = TYPE_WATER,
 		.accuracy = 100,
-		.pp = 30,
-		.secondaryEffectChance = 10,
-		.target = MOVE_TARGET_BOTH,
+		.pp = 20,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
 		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
 		.z_move_power = 100,
@@ -15567,7 +15567,7 @@ const struct BattleMove gBattleMoves[] =
 		.power = 0,
 		.type = TYPE_NORMAL,
 		.accuracy = 0,
-		.pp = 1,
+		.pp = 5,
 		.secondaryEffectChance = 0,
 		.target = MOVE_TARGET_USER,
 		.priority = 0,

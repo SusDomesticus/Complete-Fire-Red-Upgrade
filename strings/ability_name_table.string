@@ -45,7 +45,7 @@ Oblivious
 Cloud Nine
 
 #org @NAME_ABILITY_014_COMPOUND_EYES
-Compound Eyes
+CompoundEyes
 
 #org @NAME_ABILITY_015_INSOMNIA
 Insomnia
@@ -96,7 +96,7 @@ Clear Body
 Natural Cure
 
 #org @NAME_ABILITY_031_LIGHTNING_ROD
-Lightning Rod
+LightningRod
 
 #org @NAME_ABILITY_032_SERENE_GRACE
 Serene Grace
@@ -531,13 +531,13 @@ Refrigerate
 Sweet Veil
 
 #org @NAME_ABILITY_176_STANCE_CHANGE
-Stance Change
+StanceChange
 
 #org @NAME_ABILITY_177_GALE_WINGS
 Gale Wings
 
 #org @NAME_ABILITY_178_MEGA_LAUNCHER
-Mega Launcher
+MegaLauncher
 
 #org @NAME_ABILITY_179_GRASS_PELT
 Grass Pelt
@@ -558,7 +558,7 @@ Gooey
 Aerilate
 
 #org @NAME_ABILITY_185_PARENTAL_BOND
-Parental Bond
+ParentalBond
 
 #org @NAME_ABILITY_186_DARK_AURA
 Dark Aura
@@ -570,10 +570,10 @@ Fairy Aura
 Aura Break
 
 #org @NAME_ABILITY_189_PRIMORDIAL_SEA
-Primordial Sea
+Primal Sea
 
 #org @NAME_ABILITY_190_DESOLATE_LAND
-Desolate Land
+DesolateLand
 
 #org @NAME_ABILITY_191_DELTA_STREAM
 Delta Stream
@@ -585,10 +585,10 @@ Stamina
 Wimp Out
 
 #org @NAME_ABILITY_194_EMERGENCY_EXIT
-Emergency Exit
+Evacuate
 
 #org @NAME_ABILITY_195_WATER_COMPACTION
-Water Compact
+WaterCompact
 
 #org @NAME_ABILITY_196_MERCILESS
 Merciless
@@ -636,7 +636,7 @@ Disguise
 Battle Bond
 
 #org @NAME_ABILITY_211_POWER_CONSTRUCT
-Power Construct
+Power Build
 
 #org @NAME_ABILITY_212_CORROSION
 Corrosion
@@ -645,7 +645,7 @@ Corrosion
 Comatose
 
 #org @NAME_ABILITY_214_QUEENLY_MAJESTY
-Queenly Majesty
+QueenMajesty
 
 #org @NAME_ABILITY_215_INNARDS_OUT
 Innards Out
@@ -666,13 +666,13 @@ Dazzling
 Soul-Heart
 
 #org @NAME_ABILITY_221_TANGLING_HAIR
-Tangling Hair
+TanglingHair
 
 #org @NAME_ABILITY_222_RECEIVER
 Receiver
 
 #org @NAME_ABILITY_223_POWER_OF_ALCHEMY
-Power of Alchemy
+AlchemyPower
 
 #org @NAME_ABILITY_224_BEAST_BOOST
 Beast Boost
@@ -681,10 +681,10 @@ Beast Boost
 RKS System
 
 #org @NAME_ABILITY_226_ELECTRIC_SURGE
-Electric Surge
+Static Surge
 
 #org @NAME_ABILITY_227_PSYCHIC_SURGE
-Psychic Surge
+Psycho Surge
 
 #org @NAME_ABILITY_228_MISTY_SURGE
 Misty Surge
@@ -693,10 +693,10 @@ Misty Surge
 Grassy Surge
 
 #org @NAME_ABILITY_230_FULL_METAL_BODY
-Full Metal Body
+FullMetalBod
 
 #org @NAME_ABILITY_231_SHADOW_SHIELD
-Shadow Shield
+ShadowShield
 
 #org @NAME_ABILITY_232_PRISM_ARMOR
 Prism Armor
@@ -705,10 +705,10 @@ Prism Armor
 Neuroforce
 
 #org @NAME_ABILITY_234_INTREPID_SWORD
-Intrepid Sword
+ValiantSword
 
 #org @NAME_ABILITY_235_DAUNTLESS_SHIELD
-Valiant Shield
+Brave Shield
 
 #org @NAME_ABILITY_236_LIBERO
 Libero
@@ -720,7 +720,7 @@ Ball Fetch
 Cotton Down
 
 #org @NAME_ABILITY_239_PROPELLER_TAIL
-Propeller Tail
+Propel Tail
 
 #org @NAME_ABILITY_240_MIRROR_ARMOR
 Mirror Armor
@@ -756,28 +756,28 @@ Power Spot
 Mimicry
 
 #org @NAME_ABILITY_251_SCREEN_CLEANER
-Screen Cleaner
+Screen Clean
 
 #org @NAME_ABILITY_252_STEELY_SPIRIT
-Steely Spirit
+SteelySpirit
 
 #org @NAME_ABILITY_253_PERISH_BODY
 Perish Body
 
 #org @NAME_ABILITY_254_WANDERING_SPIRIT
-Wandering Soul
+DriftingSoul
 
 #org @NAME_ABILITY_255_GORILLA_TACTICS
-Gorilla Tactics
+GorillaTacts
 
 #org @NAME_ABILITY_256_NEUTRALIZING_GAS
-Neutralizing Gas
+Neutral Gas
 
 #org @NAME_ABILITY_257_PASTEL_VEIL
 Pastel Veil
 
 #org @NAME_ABILITY_258_HUNGER_SWITCH
-Hunger Switch
+HungerSwitch
 
 #org @NAME_ABILITY_259_QUICK_DRAW
 Quick Draw
@@ -786,7 +786,7 @@ Quick Draw
 Unseen Fist
 
 #org @NAME_ABILITY_261_CURIOUS_MEDICINE
-Curious Medicine
+Odd Medicine
 
 #org @NAME_ABILITY_262_TRANSISTOR
 Transistor
@@ -795,7 +795,7 @@ Transistor
 Dragon's Maw
 
 #org @NAME_ABILITY_264_CHILLING_NEIGH
-Chilling Neigh
+Chilly Neigh
 
 #org @NAME_ABILITY_265_GRIM_NEIGH
 Grim Neigh
@@ -807,22 +807,22 @@ As One
 As One
 
 #org @NAME_ABILITY_268_LINGERING_AROMA
-Lingering Aroma
+LingerAroma
 
 #org @NAME_ABILITY_269_SEED_SOWER
 Seed Sower
 
 #org @NAME_ABILITY_270_THERMAL_EXCHANGE
-Thermal Exchange
+HeatExchange
 
 #org @NAME_ABILITY_271_ANGER_SHELL
 Anger Shell
 
 #org @NAME_ABILITY_272_PURIFYING_SALT
-Purifying Salt
+Purify Salt
 
 #org @NAME_ABILITY_273_WELL_BAKED_BODY
-Well-Baked Body
+Well-Baked
 
 #org @NAME_ABILITY_274_WIND_RIDER
 Wind Rider
@@ -831,7 +831,7 @@ Wind Rider
 Guard Dog
 
 #org @NAME_ABILITY_276_ROCKY_PAYLOAD
-Rocky Payload
+RockyPayload
 
 #org @NAME_ABILITY_277_WIND_POWER
 Wind Power
@@ -843,10 +843,10 @@ Zero to Hero
 Commander
 
 #org @NAME_ABILITY_280_ELECTROMORPHOSIS
-Electromorphosis
+Electromorph
 
 #org @NAME_ABILITY_281_PROTOSYNTHESIS
-Protosynthesis
+Protosynth
 
 #org @NAME_ABILITY_282_QUARK_DRIVE
 Quark Drive
@@ -855,22 +855,22 @@ Quark Drive
 Good as Gold
 
 #org @NAME_ABILITY_284_VESSEL_OF_RUIN
-Vessel of Ruin
+Ruin Vessel
 
 #org @NAME_ABILITY_285_SWORD_OF_RUIN
-Sword of Ruin
+Ruin Sword
 
 #org @NAME_ABILITY_286_TABLETS_OF_RUIN
-Tablets of Ruin
+Ruin Tablets
 
 #org @NAME_ABILITY_287_BEADS_OF_RUIN
-Beads of Ruin
+Ruin Beads
 
 #org @NAME_ABILITY_288_ORICHALCUM_PULSE
-Orichalcum Pulse
+OrichalcumUp
 
 #org @NAME_ABILITY_289_HADRON_ENGINE
-Hadron Engine
+HadronEngine
 
 #org @NAME_ABILITY_290_OPPORTUNIST
 Opportunist
@@ -882,7 +882,7 @@ Cud Chew
 Sharpness
 
 #org @NAME_ABILITY_293_SUPREME_OVERLORD
-Supreme Overlord
+Overlord
 
 #org @NAME_ABILITY_294_COSTAR
 Costar
@@ -897,7 +897,7 @@ Armor Tail
 Earth Eater
 
 #org @NAME_ABILITY_298_MYCELIUM_MIGHT
-Mycelium Might
+Super Shroom
 
 #org @NAME_ABILITY_299_HOSPITALITY
 Hospitality
@@ -906,10 +906,10 @@ Hospitality
 Mind[B4]s Eye
 
 #org @NAME_ABILITY_301_EMBODY_ASPECT_TEAL_MASK
-Embody Aspect
+EmbodyAspect
 
 #org @NAME_ABILITY_302_EMBODY_ASPECT_HEARTHFLAME_MASK
-Embody Aspect
+EmbodyAspect
 
 #org @NAME_ABILITY_303_EMBODY_ASPECT_WELLSPRING_MASK
 Embody Aspect
@@ -921,7 +921,7 @@ Embody Aspect
 Toxic Chain
 
 #org @NAME_ABILITY_306_SUPERSWEET_SYRUP
-Supersweet Syrup
+Sweet Syrup
 
 #org @NAME_ABILITY_307_TERA_SHIFT
 Tera Shift
@@ -930,13 +930,13 @@ Tera Shift
 Tera Shell
 
 #org @NAME_ABILITY_309_TERAFORM_ZERO
-Teraform Zero
+TeraformZero
 
 #org @NAME_ABILITY_310_POISON_PUPPETEER
-Poison Puppeteer
+PoisonPuppet
 
 #org @NAME_ABILITY_311_PIERCING_DRILL
-Piercing Drill
+Pierce Drill
 
 #org @NAME_ABILITY_312_DRAGONIZE
 Dragonize
@@ -982,25 +982,25 @@ Turboblaze
 Teravolt
 
 #org @NAME_ABILITY_CHILLINGNEIGH
-Chilling Neigh
+Chilly Neigh
 
 #org @NAME_ABILITY_LIBERO
 Libero
 
 #org @NAME_ABILITY_TANGLINGHAIR
-Tangling Hair
+TanglingHair
 
 #org @NAME_ABILITY_WIMPOUT
 Wimp Out
 
 #org @NAME_ABILITY_QUEENLYMAJESTY
-Queenly Majesty
+QueenMajesty
 
 #org @NAME_ABILITY_POWEROFALCHEMY
-Alchemic Power
+AlchemyPower
 
 #org @NAME_ABILITY_PROPELLERTAIL
-Propeller Tail
+Propel Tail
 
 //Unbound Custom Abilities//
 
@@ -1017,7 +1017,7 @@ Evaporate
 Fiery Neigh
 
 #org @NAME_ABILITY_SHOCKINGNEIGH
-Shocking Neigh
+Zappy Neigh
 
 #org @NAME_ABILITY_PRIDE
 Pride
@@ -1032,7 +1032,7 @@ Subterfuge
 Honey Armor
 
 #org @NAME_ABILITY_TANGLINGWOOL
-Tangling Wool
+TanglingWool
 
 #org @NAME_ABILITY_BRAINBOND
 Brain Bond
@@ -1041,7 +1041,7 @@ Brain Bond
 Grass Dash
 
 #org @NAME_ABILITY_SLIPPERYTAIL
-Slippery Tail
+Slippy Tail
 
 #org @NAME_ABILITY_DRILLBEAK
 Drill Beak
@@ -1062,7 +1062,7 @@ Icy Skin
 Dusty Scales
 
 #org @NAME_ABILITY_CRABBYTACTICS
-Crabby Tactics
+Crab Tactics
 
 #org @NAME_ABILITY_FACESHIELD
 Face Shield
@@ -1083,10 +1083,10 @@ Beads O'Ruin
 Sword O'Ruin
 
 #org @NAME_ABILITY_TABLETSOFRUIN
-Tablet O'Ruin
+TabletO'Ruin
 
 #org @NAME_ABILITY_VESSELOFRUIN
-Vessel O'Ruin
+VesselO'Ruin
 
 #org @NAME_ABILITY_COSTAR
 Costar
@@ -1098,7 +1098,7 @@ Cud Chew
 Earth Eater
 
 #org @NAME_ABILITY_ELECTROMORPHOSIS
-Electromorphosis
+Electromorph
 
 #org @NAME_ABILITY_GOODASGOLD
 Good As Gold
@@ -1113,22 +1113,22 @@ HadronEngine
 Mind[B4]s Eye
 
 #org @NAME_ABILITY_MYCELIUMMIGHT
-Mycelium Might
+Super Shroom
 
 #org @NAME_ABILITY_OPPORTUNIST
 Opportunist
 
 #org @NAME_ABILITY_ORICHALCUMPULSE
-Orichalcum Pulse
+Orichalcum
 
 #org @NAME_FULL_METAL_BODY
 FullMetalBod
 
 #org @NAME_ABILITY_PROTOSYNTHESIS
-Protosynthesis
+Protosynth
 
 #org @NAME_ABILITY_PURESALT
-Purifying Salt
+Purify Salt
 
 #org @NAME_ABILITY_ROCKYPAYLOAD
 Rock Payload
@@ -1140,10 +1140,10 @@ Seed Sower
 Sharpness
 
 #org @NAME_ABILITY_SUPREMEOVERLORD
-Supreme Overlord
+Overlord
 
 #org @NAME_ABILITY_SUPERSWEETSYRUP
-Supsweet Syrup
+Sweet Syrup
 
 #org @NAME_ABILITY_TERASHIFT
 Tera Shift
@@ -1152,19 +1152,19 @@ Tera Shift
 Tera Shell
 
 #org @NAME_ABILITY_THERMALEXCHANGE
-Thermal Exchange
+HeatExchange
 
 #org @NAME_ABILITY_TOXICCHAIN
 Toxic Chain
 
 #org @NAME_ABILITY_POISONPUPPETEER
-Poison Puppeter
+PoisonPuppet
 
 #org @NAME_ABILITY_TOXICDEBRIS
 Toxic Debris
 
 #org @NAME_ABILITY_WELLBAKEDBODY
-Well-Baked Body
+Well-Baked
 
 #org @NAME_ABILITY_WINDPOWER
 Wind Power

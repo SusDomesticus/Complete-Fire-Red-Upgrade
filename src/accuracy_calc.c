@@ -531,7 +531,7 @@ static u32 AccuracyCalcPassDefAbilityItemEffect(u16 move, u8 bankAtk, u8 bankDef
 
 	switch (atkEffect) {
 		case ITEM_EFFECT_WIDE_LENS:
-			calc = udivsi((calc * (100 + atkQuality)), 100); // 1.1 Wide Lens boost
+			calc = udivsi((calc * (100 + atkQuality * 2)), 100); // 1.2 Wide Lens boost
 			break;
 
 		case ITEM_EFFECT_ZOOM_LENS:
@@ -638,7 +638,7 @@ u32 VisualAccuracyCalc_NoTarget(u16 move, u8 bankAtk)
 	}
 
 	if (atkEffect == ITEM_EFFECT_WIDE_LENS)
-		calc = udivsi((calc * (100 + atkQuality)), 100); // 1.1 Wide Lens boost
+		calc = udivsi((calc * (100 + atkQuality * 2)), 100); // 1.2 Wide Lens boost
 
 	if (IsGravityActive())
 		calc = udivsi((calc * 5), 3); // 5/3 Gravity boost

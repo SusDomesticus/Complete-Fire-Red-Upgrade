@@ -2893,7 +2893,7 @@ void atk88_negativedamage(void) {
 		gBattleMoveDamage = (75 * gHpDealt) / 100;
 	else if (gCurrentMove == MOVE_NIGHTSHADE)
 		gBattleMoveDamage = gHpDealt;
-	else if (gCurrentMove == MOVE_DREAMEATER || gCurrentMove == MOVE_FRENZYPLANT)
+	else if (gCurrentMove == MOVE_DREAMEATER || gCurrentMove == MOVE_FRENZYPLANT || gCurrentMove == MOVE_BUBBLE)
 		gBattleMoveDamage = gHpDealt;
 	else
 		gBattleMoveDamage = (gHpDealt / 2);

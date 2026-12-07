@@ -2559,6 +2559,7 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 				spAttack = monAtk->speed;
 				break;
 			case MOVE_BODYSLAM:
+			case MOVE_BUBBLE:
 			case MOVE_EGGBOMB:
 			case MOVE_HYPERVOICE:	
 			case MOVE_ERUPTION:
@@ -2649,6 +2650,7 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 				data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPEED);
 				break;
 			case MOVE_BODYSLAM:
+			case MOVE_BUBBLE:
 			case MOVE_EGGBOMB:
 			case MOVE_HYPERVOICE:
 			case MOVE_ERUPTION:
@@ -3010,7 +3012,7 @@ ITEM_EFFECT_UTILITY_UMBRELLA)
 			}
 			break;
 
-		case ABILITY_PORTALPOWER:
+		/*case ABILITY_PORTALPOWER:
 		//0.75x Decrement
 		#ifdef PORTAL_POWER
 			if ((useMonAtk && !CheckContactByMon(move, data->monAtk))
@@ -3021,6 +3023,7 @@ ITEM_EFFECT_UTILITY_UMBRELLA)
 			}
 		#endif
 			break;
+			*/
 
 		case ABILITY_QUARKDRIVE:
 		case ABILITY_PROTOSYNTHESIS:
