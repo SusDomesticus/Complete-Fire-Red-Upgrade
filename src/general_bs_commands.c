@@ -180,7 +180,7 @@ void atk02_attackstring(void)
 
 		if (gCurrentMove != MOVE_STRUGGLE && !(gHitMarker & HITMARKER_UNABLE_TO_USE_MOVE))
 		{
-			if (ABILITY(gBankAttacker) == ABILITY_PROTEAN
+			if ((ABILITY(gBankAttacker) == ABILITY_PROTEAN || ABILITY(gBankAttacker) == ABILITY_LIBERO)
 			&& !(gMoveResultFlags & MOVE_RESULT_FAILED)
 			&& !gSpecialMoveFlags[gCurrentMove].gMovesThatCallOtherMoves
 			&& !IsTerastallized(gBankAttacker))
@@ -4773,7 +4773,7 @@ void atkBE_rapidspinfree(void)
 	u8 sideAtk = SIDE(bankAtk);
 	u8 sideDef = SIDE(gBankTarget);
 
-	if (gCurrentMove == MOVE_RAPIDSPIN)
+	if (gCurrentMove == MOVE_RAPIDSPIN || gCurrentMove == MOVE_MORTALSPIN) //Only clears the user's side (not Defog-style)
 	{
 		if (gBattleMons[bankAtk].status2 & STATUS2_WRAPPED)
 		{
