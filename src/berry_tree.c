@@ -996,7 +996,7 @@ void BerryTreeHasBerries(void)
 {
 	gSpecialVar_LastResult = FALSE;
 
-	for (u16 item = ITEM_CHERI_BERRY; item < ITEM_ENIGMA_BERRY_OLD; ++item)
+	for (u16 item = ITEM_CHERI_BERRY; item < ITEM_ENIGMA_BERRY; ++item)
 	{
 		if (CheckBagHasItem(item, 1))
 		{
