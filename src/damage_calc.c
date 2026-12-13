@@ -2571,8 +2571,8 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			case MOVE_WATERPLEDGE:
 			case MOVE_MEGADRAIN:
 			case MOVE_ALLURINGVOICE:
-				attack = (monAtk->maxHP * 50) / 100;
-				spAttack = (monAtk->maxHP * 50) / 100;
+				attack = (monAtk->maxHP * 60) / 100;
+				spAttack = (monAtk->maxHP * 60) / 100;
 				break;
 			default:
 				if (data->atkImposter)
@@ -2661,8 +2661,8 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			case MOVE_FIREPLEDGE:
 			case MOVE_WATERPLEDGE:
 			case MOVE_MEGADRAIN:
-				attack = (gBattleMons[bankAtk].maxHP * 50) / 100;
-				spAttack = (gBattleMons[bankAtk].maxHP * 50) / 100;
+				attack = (gBattleMons[bankAtk].maxHP * 60) / 100;
+				spAttack = (gBattleMons[bankAtk].maxHP * 60) / 100;
 				data->atkBuff = STAT_STAGE(bankAtk, STAT_STAGE_ATK);
 				data->spAtkBuff = STAT_STAGE(bankAtk, STAT_STAGE_SPATK);
 				break;
@@ -4290,9 +4290,9 @@ static u16 AdjustBasePower(struct DamageCalc* data, u16 power)
 			break;
 
 		case ABILITY_TOXICBOOST:
-		//1.5x Boost
+		//2x Boost
 			if (data->atkStatus1 & STATUS_PSN_ANY && data->moveSplit == SPLIT_PHYSICAL)
-				power = (power * 15) / 10;
+				power *= 2;
 			break;
 
 		case ABILITY_FLAREBOOST:

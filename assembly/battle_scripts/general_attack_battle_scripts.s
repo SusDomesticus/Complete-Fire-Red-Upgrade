@@ -26,6 +26,7 @@ general_attack_battle_scripts.s
 
 .global BS_001_SetSleep
 BS_001_SetSleep:
+	jumpifmove MOVE_DARKVOID DarkVoidBS
 	attackcanceler
 	attackstring @;Protean always activates!
 	ppreduce
@@ -38,6 +39,24 @@ BS_001_SetSleep:
 	seteffectprimary
 	goto BS_MOVE_END
 	
+DarkVoidBS:
+	attackcanceler
+	jumpifsecondarystatus BANK_TARGET STATUS2_TRAPPED | STATUS2_SUBSTITUTE FAILED_PRE
+	attackstring
+	ppreduce
+	jumpifbehindsubstitute BANK_TARGET FAILED
+	trysetsleep BANK_TARGET BS_StatusMoveFail
+	accuracycheck BS_MOVE_MISSED_PAUSE 0x0
+	attackanimation
+	waitanimation
+	setmoveeffect MOVE_EFFECT_SLEEP
+	seteffectprimary
+	setmoveeffect MOVE_EFFECT_PREVENT_ESCAPE
+	seteffectprimary
+	printstring 0x8F @;STRINGID_TARGETCANTESCAPENOW
+	waitmessage DELAY_1SECOND
+	goto BS_MOVE_END
+
 BS_StatusMoveFail:
 	pause DELAY_HALFSECOND
 	printstring 0x184
@@ -1634,13 +1653,7 @@ BS_068_LowerTargetAtk1Chance:
 .global BS_069_LowerTargetDef1Chance
 BS_069_LowerTargetDef1Chance:
 	setmoveeffect MOVE_EFFECT_DEF_MINUS_1
-	jumpifmove MOVE_LANDSWRATH LandsWrathBS
 	jumpifmove MOVE_TRIPLEARROWS TripleArrowsBS
-	goto BS_STANDARD_HIT
-
-LandsWrathBS:
-	seteffectwithchancetarget
-	jumpifmovehadnoeffect BS_STANDARD_HIT
 	goto BS_STANDARD_HIT
 
 TripleArrowsBS:
@@ -6199,7 +6212,7 @@ BS_231_AttackBlockers:
 	jumpifmove MOVE_EMBARGO EmbargoBS
 	jumpifmove MOVE_POWDER PowderBS
 	jumpifmove MOVE_TELEKINESIS TelekinesisBS
-	jumpifmove MOVE_XSCISSOR XScissorBS
+	jumpifmove MOVE_XSCISSOR PsychicNoiseBS
 	jumpifmove MOVE_PSYCHICNOISE PsychicNoiseBS
 	
 HealBlockBS:
@@ -6271,16 +6284,6 @@ ThroatChopBS:
 	faintpokemonaftermove
 	goto BS_MOVE_END
 
-XScissorBS:
-	jumpifbehindsubstitute BANK_TARGET 0x81D6927
-	accuracycheck BS_MOVE_MISSED 0x0
-	call STANDARD_DAMAGE
-	jumpifcounter BANK_TARGET HEAL_BLOCK_TIMERS NOTEQUALS 0x0 BS_MOVE_END
-	jumpifabilitypresenttargetfield ABILITY_AROMAVEIL BattleScript_ProtectedByAromaVeil
-	callasm SetHealBlockTimer
-	seteffectwithchancetarget
-	prefaintmoveendeffects 0x0
-	faintpokemonaftermove
 
 PsychicNoiseBS:
 	jumpifbehindsubstitute BANK_TARGET 0x81D6927

@@ -1937,7 +1937,7 @@ u16 GetMUS_ForBattle(void)
 		#ifdef UNBOUND
 			return BGM_BATTLE_BORRIUS_TRAINER;
 		#else
-			return BGM_BATTLE_RSE_TRAINER;
+			return BGM_BATTLE_TRAINER;
 		#endif
 	}
 
