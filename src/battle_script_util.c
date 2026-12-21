@@ -2322,7 +2322,7 @@ void SetHealBlockTimer(void)
 void PSHealBlockTimer(void)
 {
 	if (!IsHealBlocked(gBankTarget))
-		gNewBS->HealBlockTimers[gBankTarget] = 2;
+		gNewBS->HealBlockTimers[gBankTarget] = 3;
 }
 
 void SetThroatChopTimer(void)
