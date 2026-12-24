@@ -2923,6 +2923,15 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			if (!IsDynamaxed(bankAtk))
 				attack = (attack * 15) / 10;
 			break;
+
+		case ABILITY_AMBUSH:
+			if (SPLIT(gChosenMovesByBanks[gBankTarget]) == SPLIT_STATUS
+			|| GetBattlerTurnOrderNum(gBankTarget) < gCurrentTurnActionNumber
+			|| gChosenMovesByBanks[gBankTarget] == MOVE_MEFIRST)
+			{
+				power = (power * 70) / 100; // 30% Power reduction if enemy moved first
+			}
+			break;
 	}
 
 	switch (data->atkPartnerAbility) {

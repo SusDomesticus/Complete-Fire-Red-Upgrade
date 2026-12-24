@@ -2289,6 +2289,21 @@ s8 PriorityCalc(u8 bank, u8 action, u16 move)
 						++priority;
 					break;
 
+				case ABILITY_AMBUSH:
+				{
+					u16 targetMove = gChosenMovesByBanks[gBankTarget];
+
+					if (targetMove == MOVE_NONE)
+						targetMove = gLockedMoves[gBankTarget];
+
+					if (SPLIT(move) == SPLIT_PHYSICAL
+					&& targetMove != MOVE_NONE
+					&& SPLIT(targetMove) != SPLIT_STATUS)
+						++priority;
+
+					break;
+				}
+
 				case ABILITY_GALEWINGS: ;
 					u16 species = GetProperAbilityPopUpSpecies(bank);
 					if (SpeciesHasGrassDash(species))
@@ -2338,6 +2353,21 @@ s8 PriorityCalcMon(struct Pokemon* mon, u16 move)
 				if (SPLIT(move) == SPLIT_STATUS)
 					++priority;
 				break;
+
+			case ABILITY_AMBUSH:
+				{
+					u16 targetMove = gChosenMovesByBanks[gBankTarget];
+
+					if (targetMove == MOVE_NONE)
+						targetMove = gLockedMoves[gBankTarget];
+
+					if (SPLIT(move) == SPLIT_PHYSICAL
+					&& targetMove != MOVE_NONE
+					&& SPLIT(targetMove) != SPLIT_STATUS)
+						++priority;
+
+					break;
+				}
 
 			case ABILITY_GALEWINGS:
 				if (SpeciesHasGrassDash(mon->species))
