@@ -326,3 +326,4 @@ gAbilityDescriptions:
 .word DESC_FIRE_MANE                             @ 315 ABILITY_FIRE_MANE
 .word DESC_SPICY_SPRAY                           @ 316 ABILITY_SPICY_SPRAY
 .word DESC_AMBUSH                                @ 317 ABILITY_AMBUSH
+.word DESC_EVOBOOST                              @ 318 ABILITY_EVOBOOST

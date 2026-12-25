@@ -608,6 +608,9 @@ Burns attackers that damage it.
 #org @DESC_AMBUSH
 Priority PHYS moves if enemy attacks.
 
+#org @DESC_EVOBOOST
+STAB if move matches an evo type.
+
 #org @DESC_ANGERSHELL
 Changes stats at half HP.
 

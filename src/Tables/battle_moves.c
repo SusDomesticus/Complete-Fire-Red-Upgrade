@@ -6601,10 +6601,10 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_FLAMECHARGE] =
 	{
 		.effect = EFFECT_SPEED_UP_1_HIT,
-		.power = 50,
+		.power = 80,
 		.type = TYPE_FIRE,
 		.accuracy = 100,
-		.pp = 20,
+		.pp = 15,
 		.secondaryEffectChance = 100,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,
@@ -15740,10 +15740,10 @@ const struct BattleMove gBattleMoves[] =
 	[MOVE_TRAILBLAZE] =
     {	
 		.effect = EFFECT_SPEED_UP_1_HIT,
-		.power = 50,
+		.power = 80,
 		.type = TYPE_GRASS,
 		.accuracy = 100,
-		.pp = 20,
+		.pp = 15,
 		.secondaryEffectChance = 100,
 		.target = MOVE_TARGET_SELECTED,
 		.priority = 0,

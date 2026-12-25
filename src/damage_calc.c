@@ -3473,6 +3473,19 @@ ITEM_EFFECT_UTILITY_UMBRELLA)
 				damage /= 2;
 			break;
 
+		case ABILITY_EVOBOOST:
+		//0.5x Decrement
+			if (data->moveType == TYPE_WATER
+			|| data->moveType == TYPE_ELECTRIC
+			|| data->moveType == TYPE_FIRE
+			|| data->moveType == TYPE_PSYCHIC
+			|| data->moveType == TYPE_DARK
+			|| data->moveType == TYPE_GRASS
+			|| data->moveType == TYPE_ICE
+			|| data->moveType == TYPE_FAIRY)
+				damage /= 2;
+			break;
+
 		case ABILITY_MULTISCALE:
 		case ABILITY_SHADOWSHIELD:
 		//0.5x Decrement
@@ -4421,6 +4434,19 @@ static u16 AdjustBasePower(struct DamageCalc* data, u16 power)
 		//1.3x Boost
 			if (CheckSoundMove(move))
 				power = (power * 13) / 10;
+			break;
+
+		case ABILITY_EVOBOOST:
+		//1.5x boost
+			if (data->moveType == TYPE_WATER
+			|| data->moveType == TYPE_ELECTRIC
+			|| data->moveType == TYPE_FIRE
+			|| data->moveType == TYPE_PSYCHIC
+			|| data->moveType == TYPE_DARK
+			|| data->moveType == TYPE_GRASS
+			|| data->moveType == TYPE_ICE
+			|| data->moveType == TYPE_FAIRY)
+				power = (power * 15) / 10;
 			break;
 
 		#ifdef ABILITY_TRANSISTOR
